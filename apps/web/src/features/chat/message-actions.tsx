@@ -1,7 +1,8 @@
 'use client';
 
-import { Check, Copy, Square, Volume2 } from 'lucide-react';
+import { Check, Copy, Square, Trash2, Undo2, Volume2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { ConfirmDialog } from '../../common/components/confirm-dialog';
 import { IconButton } from '../../common/components/icon-button';
 import { silence, speak } from '../call/speech';
 import { SpeechLanguage, synthesisLang } from '../call/speech-language';
@@ -83,5 +84,50 @@ export function ReadAloudAction({ text }: { text: string }) {
     <IconButton label={speaking ? 'Stop reading' : 'Read aloud'} shape="action" tone={speaking ? 'active' : 'muted'} onClick={toggle}>
       {speaking ? <Square className="size-icon-md" aria-hidden="true" /> : <Volume2 className="size-icon-md" aria-hidden="true" />}
     </IconButton>
+  );
+}
+
+interface EditActionProps {
+  disabled: boolean;
+  onConfirm: () => void;
+}
+
+/** Takes the chat back to this message after a confirmation. */
+export function RevertAction({ reply, disabled, onConfirm }: EditActionProps & { reply: boolean }) {
+  const [confirming, setConfirming] = useState(false);
+  return (
+    <>
+      <IconButton label="Revert to here" shape="action" disabled={disabled} onClick={() => setConfirming(true)}>
+        <Undo2 className="size-icon-md" aria-hidden="true" />
+      </IconButton>
+      <ConfirmDialog
+        open={confirming}
+        title="Revert the chat?"
+        body={reply ? 'Messages after this reply will be deleted.' : 'This message and everything after it will be deleted. Its text goes back to the message field.'}
+        confirmLabel="Revert"
+        onConfirm={onConfirm}
+        onClose={() => setConfirming(false)}
+      />
+    </>
+  );
+}
+
+/** Deletes this one message after a confirmation. */
+export function DeleteMessageAction({ disabled, onConfirm }: EditActionProps) {
+  const [confirming, setConfirming] = useState(false);
+  return (
+    <>
+      <IconButton label="Delete" shape="action" disabled={disabled} onClick={() => setConfirming(true)}>
+        <Trash2 className="size-icon-md" aria-hidden="true" />
+      </IconButton>
+      <ConfirmDialog
+        open={confirming}
+        title="Delete message?"
+        body="This message will be deleted from the chat."
+        confirmLabel="Delete"
+        onConfirm={onConfirm}
+        onClose={() => setConfirming(false)}
+      />
+    </>
   );
 }

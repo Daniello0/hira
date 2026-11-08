@@ -136,6 +136,11 @@ export class TypeOrmChatStore implements ChatStore {
   }
 
   /** @inheritdoc */
+  deleteMessages(chatId: string, ids: readonly string[]): Promise<number> {
+    return this.dataSource.transaction((manager) => rows.deleteMessages(rows.asSql(manager), chatId, ids));
+  }
+
+  /** @inheritdoc */
   insertSearchLog(input: DirectSearchLog): Promise<void> {
     return rows.insertSearchLog(rows.asSql(this.dataSource), input);
   }

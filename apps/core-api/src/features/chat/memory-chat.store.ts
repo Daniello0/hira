@@ -171,6 +171,21 @@ export class MemoryChatStore implements ChatStore {
   }
 
   /** @inheritdoc */
+  async deleteMessages(chatId: string, ids: readonly string[]): Promise<number> {
+    const doomed = new Set(this.messages.filter((message) => message.chatId === chatId && ids.includes(message.id)).map((message) => message.id));
+    if (doomed.size === 0) return 0;
+    this.messages.splice(0, this.messages.length, ...this.messages.filter((message) => !doomed.has(message.id)));
+    this.vacancies.splice(0, this.vacancies.length, ...this.vacancies.filter((row) => !doomed.has(row.messageId)));
+    for (const log of this.searchLogs) if (log.messageId !== null && doomed.has(log.messageId)) log.messageId = null;
+    const chat = this.chats.find((item) => item.id === chatId);
+    if (chat !== undefined) {
+      chat.messageCount = Math.max(chat.messageCount - doomed.size, 0);
+      chat.summary = null;
+    }
+    return doomed.size;
+  }
+
+  /** @inheritdoc */
   async setTitleIfEmpty(chatId: string, title: string): Promise<void> {
     const chat = this.chats.find((item) => item.id === chatId);
     if (chat === undefined || chat.title !== null) return;

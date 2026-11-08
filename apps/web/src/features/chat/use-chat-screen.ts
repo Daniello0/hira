@@ -1,6 +1,6 @@
 'use client';
 
-import type { CreateMessageRequest, MessageAttachment } from '@hira/contracts';
+import { MessageRole, splitAttachments, type CreateMessageRequest, type MessageAttachment } from '@hira/contracts';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { invalidate } from '../../common/data/data-version.store';
@@ -10,10 +10,10 @@ import { accessToken } from '../auth/session-access';
 import { useSession } from '../auth/session.store';
 import { SessionStatus } from '../auth/session-status';
 import { scheduleSuggestionRefresh } from '../suggestions/suggestion.store';
-import { fetchOlder, loadChat } from './chat-api';
+import { deleteMessage, fetchOlder, loadChat, revertChat } from './chat-api';
 import { useChatDraft } from './chat-draft.store';
 import { findChat, useChatList } from './chat-list.store';
-import { MESSAGE_TOO_LONG, RELOAD_FAILED } from './chat.constants';
+import { MESSAGE_CHANGE_FAILED, MESSAGE_TOO_LONG, RELOAD_FAILED } from './chat.constants';
 import { takePendingSend } from './start-chat';
 import { postStream, type StreamResult } from './chat-stream';
 import { useForeignRemotePreference } from './foreign-remote-preference';
@@ -34,6 +34,9 @@ import { FILES_STILL_READING, filesStillReading, useAttachments } from './attach
 export type ChatLoadState = 'loading' | 'ready' | 'not-found' | 'failed';
 
 type Latest = { current: LiveTurn };
+
+/** What a message's own actions do to the chat. */
+export type MessageChange = 'delete' | 'revert';
 type SetTurn = (turn: LiveTurn) => void;
 
 /** One open chat: history, draft, composer switches, and the live stream. */
@@ -112,9 +115,22 @@ export function useChatScreen(chatId: string) {
     await finishSend(result, body.content, chatId, latest, setTurn, taken.restore);
   }
 
+  /** Delete drops one message; revert drops what follows and gives a user message's words back to the field. */
+  async function change(messageId: string, mode: MessageChange): Promise<void> {
+    if (latest.current.phase !== StreamPhase.Idle) return;
+    const target = latest.current.messages.find((message) => message.id === messageId);
+    const removed = mode === 'delete' ? await deleteMessage(chatId, messageId) : await revertChat(chatId, messageId);
+    if (removed === null) return publish({ ...latest.current, notice: MESSAGE_CHANGE_FAILED }, latest, setTurn);
+    const gone = new Set(removed);
+    publish({ ...latest.current, notice: null, messages: latest.current.messages.filter((message) => !gone.has(message.id)) }, latest, setTurn);
+    if (mode === 'revert' && target?.role === MessageRole.User) updateDraft(splitAttachments(target.content).text);
+    invalidate('chats');
+  }
+
   return {
     turn,
     draft,
+    changeMessage: (messageId: string, mode: MessageChange) => void change(messageId, mode),
     setDraft: updateDraft,
     openIds,
     ready,
