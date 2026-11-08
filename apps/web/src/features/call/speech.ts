@@ -1,3 +1,6 @@
+import { speakableText } from './speakable-text';
+import { pickVoice } from './speech-voice';
+
 interface RecognitionAlternative {
   transcript: string;
 }
@@ -70,24 +73,58 @@ export function listen(lang: string, handlers: ListenHandlers): { stop: () => vo
   };
 }
 
-/** Speaks assistant text in `lang`, then continues the call. */
+/** Bumped by every speak and silence, so a voice list that loads late does not start a reply that was stopped. */
+let generation = 0;
+
+/** How long a browser may take to list its voices (Chrome lists none on the first call). */
+const VOICES_WAIT_MS = 1_000;
+
+/**
+ * Speaks assistant text in `lang` with a woman's voice of that language from the system, then continues.
+ * Without an explicit voice Safari read Russian text with its default English voice.
+ */
 export function speak(text: string, lang: string, onEnd: () => void): void {
-  if (typeof window === 'undefined' || text.trim().length === 0) {
+  const spoken = speakableText(text);
+  if (typeof window === 'undefined' || spoken.length === 0) {
     onEnd();
     return;
   }
-  const utterance = new SpeechSynthesisUtterance(text);
+  const mine = ++generation;
+  const utterance = new SpeechSynthesisUtterance(spoken);
   utterance.lang = lang;
   utterance.onend = onEnd;
   utterance.onerror = onEnd;
   window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(utterance);
+  void systemVoices().then((voices) => {
+    if (mine !== generation) return;
+    const voice = pickVoice(voices, lang);
+    if (voice !== null) {
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+    }
+    window.speechSynthesis.speak(utterance);
+  });
 }
 
 /** Stops any in-progress voice. */
 export function silence(): void {
   if (typeof window === 'undefined') return;
+  generation += 1;
   window.speechSynthesis.cancel();
+}
+
+function systemVoices(): Promise<SpeechSynthesisVoice[]> {
+  const listed = window.speechSynthesis.getVoices();
+  if (listed.length > 0) return Promise.resolve(listed);
+  return new Promise((resolve) => {
+    const done = () => {
+      window.speechSynthesis.removeEventListener('voiceschanged', done);
+      clearTimeout(timer);
+      resolve(window.speechSynthesis.getVoices());
+    };
+    const timer = setTimeout(done, VOICES_WAIT_MS);
+    window.speechSynthesis.addEventListener('voiceschanged', done);
+  });
 }
 
 function startSafely(recognition: Recognition, handlers: ListenHandlers): void {
