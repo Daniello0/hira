@@ -36,6 +36,23 @@ describe('resolveQuerySkills', () => {
     expect(asked.filter((call) => call.startsWith('Python'))).toEqual([]);
     expect(asked.filter((call) => call.endsWith('vector'))).toEqual(['Helm:vector']);
   });
+
+  it('keeps the plain scores when the encoder is down', async () => {
+    const asked: string[] = [];
+    const deps: LinkDeps = {
+      knownIds: async () => new Set(),
+      hits: async (surface, vector) => {
+        asked.push(`${surface}:${vector === null ? 'plain' : 'vector'}`);
+        return hitsFor(surface, vector);
+      },
+      embed: async () => {
+        throw new Error('fetch failed');
+      },
+    };
+    const linked = await resolveQuerySkills([mention('Helm'), mention('Java')], deps);
+    expect(linked).toEqual([{ surface: 'Java', skillId: 3, step: 'trigram' }]);
+    expect(asked).toEqual(['Helm:plain', 'Java:plain']);
+  });
 });
 
 function hitsFor(surface: string, vector: string | null): LinkHit[] {

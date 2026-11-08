@@ -98,7 +98,10 @@ function startTasks(
     lexical: selected.lexical
       ? timed(() => search.searchBm25(query, filters))
       : idle<BranchHit[]>([]),
-    embed: selected.dense ? timed(() => search.embedQuery(query)) : idle<number[] | null>(null),
+    // A dead encoder only turns the dense branch off: lexical and graph still answer.
+    embed: selected.dense
+      ? timed(() => search.embedQuery(query).catch(() => null))
+      : idle<number[] | null>(null),
     link: selected.graph
       ? timed(() => search.resolveSkills(intent.skills))
       : idle<LinkedSkill[]>([]),

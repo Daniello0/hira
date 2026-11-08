@@ -28,7 +28,10 @@ export async function resolveQuerySkills(
     (mention, index) => linkQuerySkill(mention.surface, plain[index] ?? []) === null,
   );
   const vectors = await embedMisses(missed, deps);
-  const scored = await loadHits(missed, deps, vectors);
+  const scored =
+    vectors === null
+      ? missed.map((mention) => plain[pending.indexOf(mention)] ?? [])
+      : await loadHits(missed, deps, vectors);
   return mentions.flatMap((mention) =>
     linkedMention(mention, known, pending, plain, missed, scored),
   );
@@ -60,7 +63,8 @@ async function embedMisses(
   deps: LinkDeps,
 ): Promise<number[][] | null> {
   if (missed.length === 0) return null;
-  return deps.embed(missed.map((mention) => mention.surface.trim()));
+  // Without the encoder the cascade keeps the plain (lexical) scores instead of failing the search.
+  return deps.embed(missed.map((mention) => mention.surface.trim())).catch(() => null);
 }
 
 async function loadHits(
