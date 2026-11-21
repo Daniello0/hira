@@ -41,5 +41,8 @@ out/
 # Local scratch
 .tmp_coursework/
 
+# Official ESCO dump. It is mounted into ingestion, not stored in git (ADR-038).
+data/esco/
+
 # Voice model and runtime, copied at build time
 apps/web/public/vad/
