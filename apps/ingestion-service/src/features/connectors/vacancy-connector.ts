@@ -29,6 +29,11 @@ export interface VacancyConnector {
   /** Environment switch name, e.g. `SOURCE_LINKEDIN_ENABLED`. */
   readonly enabledEnv: string;
   readonly enabledByDefault: boolean;
+  /**
+   * When false, list and detail pages are fetched even if robots.txt disallows them.
+   * Belarusian sources leave this unset and keep obeying robots.txt.
+   */
+  readonly honorRobots?: boolean;
   /** Daily request cap env name and default; null for uncapped sources. */
   readonly dailyCap: { env: string; fallback: number } | null;
 }

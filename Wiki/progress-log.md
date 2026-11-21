@@ -77,7 +77,7 @@
 
 **Этапы 15–17, код (2026-10-24, ветка `plan/finish-logic`, [план](../docs/stage-15-17-plan.md)).** Дописана логика без прогонов сбора и оценки:
 
-- **Источники 4–6.** Реестр коннекторов вместо ветвлений. praca.by включён (обход `/rabota-minsk/?page=N`, разбор проверен на сохранённых страницах). LinkedIn и Indeed написаны, но выключены: их `robots.txt` запрещает страницы вакансий. Normalize определяет язык, ставит `is_foreign_remote`, разбирает ставки фриланса. Пагинация до `INGEST_LIMIT`.
+- **Источники 4–6.** Реестр коннекторов вместо ветвлений. praca.by включён (обход `/rabota-minsk/?page=N`, разбор проверен на сохранённых страницах). LinkedIn и Indeed включены (ADR-055): `robots.txt` их не останавливает, суточные лимиты остаются. Normalize определяет язык, ставит `is_foreign_remote`, разбирает ставки фриланса. Пагинация до `INGEST_LIMIT`.
 - **Экономия LLM** ([ADR-041](10-decision-log.md)). 429 не повторяется; квота проверяется до `understand`; память извлекается только после ответа с поиском; навыки — пачкой по 5 под `LLM_DAILY_BUDGET`; выключатель `SKILL_EXTRACTION_ENABLED`.
 - **Поиск.** Фильтр зарубежной удалёнки, релаксация мягких условий, персонализация по профилю, `similar` и `skill-gap`.
 - **core-api.** `GET /vacancies/{id}`, `/similar`, `/skill-gap`, `POST /feedback`, `GET /locations`, `GET /admin/ingestion/runs`, Swagger, акт `DRAFT_DOCUMENT` с событием `document-draft`. Миграция `Stage15FeedbackAndSkillFailures1766000000000`.

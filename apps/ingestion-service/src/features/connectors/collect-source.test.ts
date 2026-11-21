@@ -140,8 +140,38 @@ describe('collectSource', () => {
 
   it('rejects a source that is switched off', async () => {
     const http: HttpGet = { get: async () => ({ status: 200, body: '' }) };
-    await expect(collectSource(VacancySource.LinkedIn, { http, limit: 1 })).rejects.toThrow(
-      /disabled/i,
+    await expect(
+      collectSource(VacancySource.LinkedIn, {
+        http,
+        limit: 1,
+        env: { SOURCE_LINKEDIN_ENABLED: 'false' },
+      }),
+    ).rejects.toThrow(/disabled/i);
+  });
+
+  it('reads LinkedIn and Indeed guest pages when robots.txt disallows them', async () => {
+    const urls: string[] = [];
+    const http: HttpGet = {
+      get: async (url) => {
+        urls.push(url);
+        return { status: 200, body: 'User-agent: *\nDisallow: /\n' };
+      },
+    };
+    const linkedin = await collectSource(VacancySource.LinkedIn, {
+      http,
+      limit: 1,
+      pause: async () => undefined,
+    });
+    const indeed = await collectSource(VacancySource.Indeed, {
+      http,
+      limit: 1,
+      pause: async () => undefined,
+    });
+    expect(linkedin.raws).toEqual([]);
+    expect(indeed.raws).toEqual([]);
+    expect(urls).toContain(
+      'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=&location=Belarus&start=0',
     );
+    expect(urls).toContain('https://www.indeed.com/jobs?q=&l=Remote');
   });
 });

@@ -41,7 +41,7 @@ class MemoryRuns implements RunWriter {
   }
 }
 
-function appWith(queue: IngestQueue, runs: RunWriter) {
+function appWith(queue: IngestQueue, runs: RunWriter, env?: NodeJS.ProcessEnv) {
   return createApp({
     logger: silent,
     internalToken: 'secret',
@@ -50,6 +50,7 @@ function appWith(queue: IngestQueue, runs: RunWriter) {
       runs,
       queue,
       now: () => new Date('2026-10-11T12:00:00Z'),
+      env,
     }),
   });
 }
@@ -83,8 +84,10 @@ describe('ingestion runs API', () => {
     expect(one.body.id).toBe('run-1');
   });
 
-  it('rejects a later source, an unknown job, and a missing run', async () => {
-    const app = appWith({ add: async () => undefined }, new MemoryRuns());
+  it('rejects a switched-off source, an unknown job, and a missing run', async () => {
+    const app = appWith({ add: async () => undefined }, new MemoryRuns(), {
+      SOURCE_LINKEDIN_ENABLED: 'false',
+    });
     const linkedin = await request(app)
       .post('/internal/v1/runs')
       .set('X-Internal-Token', 'secret')

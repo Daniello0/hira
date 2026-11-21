@@ -65,6 +65,7 @@ export async function collectSource(
 
 /** Detail pages are read for every card, so a source whose robots.txt forbids them stops here. */
 function assertDetailPathAllowed(connector: VacancyConnector, robots: string | null): void {
+  if (connector.honorRobots === false) return;
   const path = connector.detailPath(DETAIL_PROBE_ID);
   if (!isFetchAllowed(robots, path)) throw new Error(`robots.txt blocks ${path}`);
 }
@@ -127,7 +128,9 @@ async function collectQuery(walk: QueryWalk, refs: Map<string, RawVacancyRef>): 
 
 function allowedListPath(walk: QueryWalk, page: number): string | null {
   const path = walk.connector.listPath(walk.query, page);
-  if (path === null || isFetchAllowed(walk.robots, path)) return path;
+  if (path === null || walk.connector.honorRobots === false || isFetchAllowed(walk.robots, path)) {
+    return path;
+  }
   if (page === 0 && walk.first) throw new Error(`robots.txt blocks ${path}`);
   return null;
 }

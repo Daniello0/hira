@@ -22,7 +22,7 @@ Language of the note: Russian, same register as 2026. Identifiers stay in Englis
 | Integration and defense prep at ~20% | progress stage 17 | Functional scenarios with screenshots, coverage claim, a compose runbook. |
 | Corpus is a 5-vacancy snapshot per source, not ≥10 000 | progress notes on ingestion | Quality numbers on five cards are not a result. Target in Wiki: ≥10 000, aim 15 000. |
 | Skill graph and embeddings at ~85% | stage 8 | Full ESCO CSVs are not in the repo (`ESCO_DIR`). Overnight embed of the real corpus has not been done for the note. |
-| Sources 4–6 at ~60% | stage 15 | praca.by is on. LinkedIn and Indeed are written and off: their `robots.txt` forbids vacancy pages. The note must say that, not pretend six live crawlers. |
+| Sources 4–6 at ~60% | stage 15 | praca.by, LinkedIn, and Indeed are on (ADR-055). Their robots.txt does not stop the run; a 403 stays a failed card. The note says that plainly. |
 | Live chat, file draft, and search were not exercised with TEI and OpenRouter up | progress, 2026-10-24 | Screenshots and the “it works” chapter need one honest pass. |
 | Sparse BGE-M3 and a MiniLM-384 index | `Wiki/08-evaluation.md` rows 0, 1b, 1c, 2 | Ablation table is empty without them. |
 | OpenRouter model that supports `json_schema` | `Wiki/09-open-questions.md` | Name the model that was actually used. Do not leave “a large language model”. |
@@ -63,7 +63,7 @@ Also open library, call, billing (mock), and settings. Save screenshots and a on
 
 ### 1.3 Corpus and indexes
 
-- Ingest the agreed sources that are legally on: rabota.by, GSZ, Habr Career, praca.by. Leave LinkedIn and Indeed off unless a later decision says otherwise. State the choice in the note.
+- Ingest all six sources: rabota.by, GSZ, Habr Career, praca.by, LinkedIn, Indeed (ADR-055). The note states that robots.txt does not stop the last two.
 - Load ESCO into `ESCO_DIR`, run skill extraction and the nightly PMI/IDF job.
 - Embed with BGE-M3 overnight. Build the MiniLM-384 index once for the 2026 baseline rows.
 - Freeze a database dump. Every ablation runs on that dump.
@@ -142,7 +142,7 @@ They produce an outline, not prose.
 | Agent | Job | Writes |
 |---|---|---|
 | A1 Structure | Read the 2026 contents, the GrSU order, and Wiki scope. Propose the final heading tree, target length per section, and which 2026 section maps to which new section. Flag anything in scope that has no heading. | `Записка/draft/outline.md` |
-| A2 Code | Read the monorepo against the outline. For every section, list the files, endpoints, and Wiki ADRs that section may cite, and the claims that the code does not support (disabled LinkedIn/Indeed, mock billing, no production deploy). | `Записка/draft/code-notes.md` |
+| A2 Code | Read the monorepo against the outline. For every section, list the files, endpoints, and Wiki ADRs that section may cite, and the claims that the code does not support (mock billing, no production deploy, LinkedIn and Indeed collected despite robots.txt). | `Записка/draft/code-notes.md` |
 | A3 Experiment | Read `benchmark/results/` and `Wiki/08-evaluation.md`. List the tables, figures, and sentences chapter 4 must contain, with the numbers copied from the result files. If a number is missing, write “missing”, do not estimate. | `Записка/draft/experiment-notes.md` |
 
 A human (or a short follow-up in chat) accepts the outline before phase B. Agents do not merge conflicting headings on their own.
@@ -169,7 +169,7 @@ Shared rules for B1–B4:
 
 | Agent | Job |
 |---|---|
-| C1 Facts | Diff every numeric and behavioral claim against `code-notes.md`, `experiment-notes.md`, and Wiki. Delete or mark anything unsupported. Check that disabled connectors, mock billing, CPU latency, and author-labeled qrels are stated as they are. |
+| C1 Facts | Diff every numeric and behavioral claim against `code-notes.md`, `experiment-notes.md`, and Wiki. Delete or mark anything unsupported. Check that mock billing, CPU latency, the LinkedIn and Indeed robots.txt exception, and author-labeled qrels are stated as they are. |
 | C2 Prose | After C1. Unify terms with Wiki (Hira, not JobFinder; hybrid retrieval, not “AI search”). Match the 2026 voice: full sentences, no blog tone, no English mixed into Russian sentences except terms. Cut repeated paragraphs. Check that introduction tasks, chapter titles, and conclusion items are the same list. |
 
 ### Phase D — final check (one agent)

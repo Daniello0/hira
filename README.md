@@ -105,8 +105,8 @@ docker compose exec ingestion-service node -e "fetch('http://127.0.0.1:4003/inte
 | `SKILL_EXTRACTION_ENABLED` | `true` | Выключатель извлечения навыков (вызовов LLM) |
 | `LLM_DAILY_BUDGET` | `200` | Вызовов `extract-skills` в сутки (UTC), счётчик в Redis; по 5 вакансий на вызов |
 | `SOURCE_RABOTA_BY_ENABLED`, `SOURCE_GSZ_ENABLED`, `SOURCE_HABR_CAREER_ENABLED`, `SOURCE_PRACA_BY_ENABLED` | `true` | Источники 1–4 |
-| `SOURCE_LINKEDIN_ENABLED` | `false` | LinkedIn: `robots.txt` запрещает всё для `User-agent: *`, поэтому прогон всё равно остановится на проверке robots |
-| `SOURCE_INDEED_ENABLED` | `false` | Indeed: Cloudflare отвечает 403 |
+| `SOURCE_LINKEDIN_ENABLED` | `true` | Гостевые страницы LinkedIn. `robots.txt` запрещает всё для `User-agent: *`; сбор всё равно идёт, пауза 10–15 с, не больше 150 запросов в сутки (ADR-055) |
+| `SOURCE_INDEED_ENABLED` | `true` | Публичные страницы Indeed. `robots.txt` не останавливает прогон. Ответ Cloudflare 403 остаётся ошибкой карточки, не обходится |
 | `SOURCE_LINKEDIN_DAILY_CAP`, `SOURCE_INDEED_DAILY_CAP` | `150`, `100` | Суточный лимит HTTP-запросов к источнику |
 | `ESCO_HOST_DIR` | `./data/esco` | Папка с CSV ESCO v1.1.1 на хосте; монтируется в `/app/esco` только для чтения |
 | `ESCO_DIR` | `/app/esco` | Путь внутри контейнера; без CSV импорт пропускается |

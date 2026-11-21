@@ -15,8 +15,8 @@ import {
 const INDEED_DAILY_CAP = 100;
 
 /**
- * Public Indeed HTML, remote jobs only. Off by default: Cloudflare answers 403 to non-browsers,
- * and robots.txt disallows `/viewjob` for `User-agent: *`, so the robots check stops the run.
+ * Public Indeed HTML, remote jobs only (ADR-055). robots.txt disallows `/viewjob`;
+ * the connector still requests the public page. A Cloudflare 403 stays a failed card.
  */
 export const indeedConnector: VacancyConnector = {
   source: VacancySource.Indeed,
@@ -30,6 +30,7 @@ export const indeedConnector: VacancyConnector = {
   pause: FOREIGN_PAUSE,
   cadence: ConnectorCadence.Nightly,
   enabledEnv: enabledEnvOf(VacancySource.Indeed),
-  enabledByDefault: false,
+  enabledByDefault: true,
+  honorRobots: false,
   dailyCap: { env: dailyCapEnvOf(VacancySource.Indeed), fallback: INDEED_DAILY_CAP },
 };

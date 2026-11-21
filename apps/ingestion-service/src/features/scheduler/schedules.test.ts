@@ -39,10 +39,10 @@ describe('ingestion schedules', () => {
         },
       },
     );
-    // LinkedIn and Indeed are off by default, so only the four Belarusian sources are queued.
     expect(recorded).toHaveLength(4);
-    expect(queued).toHaveLength(12);
-    expect(queued.filter((job) => job.jobType === JOB_LIVENESS)).toHaveLength(4);
+    expect(queued).toHaveLength(16);
+    expect(queued.filter((job) => job.jobType === JOB_LIVENESS)).toHaveLength(6);
+    expect(queued.filter((job) => job.source === VacancySource.LinkedIn)).toHaveLength(2);
     expect(bullQueueName()).toBe(`${QUEUE_PREFIX}:ingest`);
   });
 });
