@@ -1,5 +1,7 @@
 import {
+  DenseEncoder,
   IntentType,
+  LexicalMode,
   QueryComplexity,
   RetrievalBranch,
   type RetrievalOptions,
@@ -7,13 +9,28 @@ import {
   type SkillMention,
 } from '@hira/contracts';
 import { seedIds, type LinkedSkill } from '../graph/link-query-skill';
+import { selectLexical } from '../lexical/select-lexical';
+import type { SparseVector } from '../lexical/sparse-vector';
 import type { BranchHit } from './branch-hit';
 import type { SearchFilters } from './hard-filters';
 
+/** Which dense index to read, and whether the 2026 domain boost applies. */
+export interface DenseMode {
+  encoder: DenseEncoder;
+  domainBoost: boolean;
+  query: string;
+}
+
 export interface BranchSearch {
   searchBm25(query: string, filters: SearchFilters): Promise<BranchHit[]>;
-  embedQuery(text: string): Promise<number[]>;
-  searchDense(vector: readonly number[], filters: SearchFilters): Promise<BranchHit[]>;
+  embedQuery(text: string, encoder?: DenseEncoder): Promise<number[]>;
+  searchDense(
+    vector: readonly number[],
+    filters: SearchFilters,
+    mode?: DenseMode,
+  ): Promise<BranchHit[]>;
+  embedSparse?(text: string): Promise<SparseVector>;
+  searchSparse?(vector: SparseVector, filters: SearchFilters): Promise<BranchHit[]>;
   resolveSkills(mentions: readonly SkillMention[]): Promise<LinkedSkill[]>;
   searchGraph(skillIds: readonly number[], filters: SearchFilters): Promise<BranchHit[]>;
 }
@@ -43,14 +60,14 @@ export async function runBranches(
 ): Promise<BranchRun> {
   if (intent.rewrittenQuery.trim().length === 0) return emptyRun();
   const selected = selectedBranches(options);
-  const started = startTasks(intent, filters, selected, search);
+  const started = startTasks(intent, filters, selected, search, options);
   const [lexical, embedded, linked] = await Promise.all([
     started.lexical,
     started.embed,
     started.link,
   ]);
   const [dense, graph] = await Promise.all([
-    finishDense(search, filters, selected.dense, embedded),
+    finishDense(search, filters, selected.dense, embedded, denseMode(intent.rewrittenQuery, options)),
     finishGraph(search, filters, selected.graph, linked),
   ]);
   return assembled(lexical, embedded, dense, graph, linked, selected.graph);
@@ -92,15 +109,17 @@ function startTasks(
   filters: SearchFilters,
   selected: BranchChoice,
   search: BranchSearch,
+  options: RetrievalOptions | undefined,
 ) {
   const query = intent.rewrittenQuery;
+  const encoder = options?.encoder ?? DenseEncoder.BgeM3;
   return {
     lexical: selected.lexical
-      ? timed(() => search.searchBm25(query, filters))
+      ? timed(() => lexicalHits(search, query, filters, options?.lexical ?? LexicalMode.Bm25))
       : idle<BranchHit[]>([]),
-    // A dead encoder only turns the dense branch off: lexical and graph still answer.
+    // A dead BGE encoder only turns the dense branch off. A missing MiniLM index fails the ablation.
     embed: selected.dense
-      ? timed(() => search.embedQuery(query).catch(() => null))
+      ? timed(() => search.embedQuery(query, encoder).catch((error: unknown) => failedEmbed(encoder, error)))
       : idle<number[] | null>(null),
     link: selected.graph
       ? timed(() => search.resolveSkills(intent.skills))
@@ -108,14 +127,51 @@ function startTasks(
   };
 }
 
+function lexicalHits(
+  search: BranchSearch,
+  query: string,
+  filters: SearchFilters,
+  mode: LexicalMode,
+): Promise<BranchHit[]> {
+  return selectLexical(mode, {
+    bm25: () => search.searchBm25(query, filters),
+    sparse: () => sparseHits(search, query, filters),
+  });
+}
+
+async function sparseHits(
+  search: BranchSearch,
+  query: string,
+  filters: SearchFilters,
+): Promise<BranchHit[]> {
+  if (search.embedSparse === undefined || search.searchSparse === undefined) {
+    throw new Error('sparse search is not configured');
+  }
+  return search.searchSparse(await search.embedSparse(query), filters);
+}
+
+function failedEmbed(encoder: DenseEncoder, error: unknown): null {
+  if (encoder === DenseEncoder.MiniLm) throw error;
+  return null;
+}
+
 async function finishDense(
   search: BranchSearch,
   filters: SearchFilters,
   enabled: boolean,
   embedded: Timed<number[] | null>,
+  mode: DenseMode,
 ): Promise<Timed<BranchHit[]>> {
   if (!enabled || embedded.value === null) return { value: [], ms: 0 };
-  return timed(() => search.searchDense(embedded.value as number[], filters));
+  return timed(() => search.searchDense(embedded.value as number[], filters, mode));
+}
+
+function denseMode(query: string, options: RetrievalOptions | undefined): DenseMode {
+  return {
+    encoder: options?.encoder ?? DenseEncoder.BgeM3,
+    domainBoost: options?.domainBoost === true,
+    query,
+  };
 }
 
 async function finishGraph(

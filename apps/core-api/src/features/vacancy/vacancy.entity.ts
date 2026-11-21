@@ -7,7 +7,7 @@ import {
   WorkFormat,
 } from '@hira/contracts';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
-import { SEARCH_DOCUMENT_EXPRESSION } from '../database/database.constants';
+import { MINILM_DIMENSION, SEARCH_DOCUMENT_EXPRESSION } from '../database/database.constants';
 import { Timestamps, TimestampsColumn } from '../database/timestamped.entity';
 import { VectorColumn } from '../database/vector.column';
 
@@ -119,6 +119,14 @@ export class Vacancy {
 
   @VectorColumn()
   embedding!: string | null;
+
+  /** 2026 baseline encoder. Null until the ablation profile has embedded the row. */
+  @VectorColumn(MINILM_DIMENSION)
+  embeddingMinilm!: string | null;
+
+  /** Sparse BGE-M3 weights `{ indices, values }`. Null until `/embed_sparse` has run. */
+  @Column({ type: 'jsonb', nullable: true })
+  sparseEmbedding!: { indices: number[]; values: number[] } | null;
 
   @Column({
     type: 'text',

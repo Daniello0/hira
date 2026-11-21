@@ -1,6 +1,6 @@
 # 05. API-контракты
 
-Статус: черновик · Последнее обновление: 2026-10-24
+Статус: черновик · Последнее обновление: 2026-11-21
 
 Общие правила: JSON, `camelCase`, версионирование префиксом `/api/v1`, валидация через `class-validator` (NestJS) и Yup/Zod в Express-сервисах, Swagger UI `core-api` на `/docs`.
 
@@ -173,6 +173,9 @@ interface RetrievalRequest {
     rerank?: boolean;               // отключение реранкера — для абляций
     branchWeights?: Record<RetrievalBranch, number>;
     personalize?: boolean;
+    lexical?: 'BM25' | 'SPARSE' | 'BOTH'; // по умолчанию BM25; SPARSE и BOTH — абляции 1b и 1c
+    encoder?: 'BGE_M3' | 'MINILM';        // по умолчанию BGE-M3; MINILM — база 2026
+    domainBoost?: boolean;                // +0.03 за домен, не больше трёх, только с MiniLM
   };
 }
 

@@ -16,8 +16,9 @@ export async function embedQuery(
   post: EmbedPost,
   baseUrl: string,
   text: string,
+  width: number = EMBEDDING_WIDTH,
 ): Promise<number[]> {
-  const rows = await embedTexts(post, baseUrl, [text]);
+  const rows = await embedTexts(post, baseUrl, [text], width);
   const row = rows[0];
   if (row === undefined) throw new EmbedQueryError('embed response is not a batch');
   return row;
@@ -28,36 +29,37 @@ export async function embedTexts(
   post: EmbedPost,
   baseUrl: string,
   texts: readonly string[],
+  width: number = EMBEDDING_WIDTH,
 ): Promise<number[][]> {
   if (texts.length === 0) return [];
   const body = await post.post(endpoint(baseUrl), { inputs: [...texts], truncate: true });
-  return readBatch(body, texts.length);
+  return readBatch(body, texts.length, width);
 }
 
 /** pgvector text literal. A short vector is refused before it reaches SQL. */
-export function vectorLiteral(values: readonly number[]): string {
-  return `[${requireWidth(values).join(',')}]`;
+export function vectorLiteral(values: readonly number[], width: number = EMBEDDING_WIDTH): string {
+  return `[${requireWidth(values, width).join(',')}]`;
 }
 
 function endpoint(baseUrl: string): string {
   return `${baseUrl.replace(/\/$/, '')}/embed`;
 }
 
-function readBatch(body: unknown, count: number): number[][] {
+function readBatch(body: unknown, count: number, width: number): number[][] {
   if (!Array.isArray(body) || body.length !== count)
     throw new EmbedQueryError('embed response is not a batch');
   return body.map((row) => {
     if (!Array.isArray(row)) throw new EmbedQueryError('embed response is not a batch');
-    return requireWidth(row);
+    return requireWidth(row, width);
   });
 }
 
-function requireWidth(row: readonly unknown[]): number[] {
+function requireWidth(row: readonly unknown[], width: number): number[] {
   const values = row.filter(
     (item): item is number => typeof item === 'number' && Number.isFinite(item),
   );
-  if (values.length !== EMBEDDING_WIDTH || values.length !== row.length) {
-    throw new EmbedQueryError(`embedding width must be ${EMBEDDING_WIDTH}`);
+  if (values.length !== width || values.length !== row.length) {
+    throw new EmbedQueryError(`embedding width must be ${width}`);
   }
   return values;
 }

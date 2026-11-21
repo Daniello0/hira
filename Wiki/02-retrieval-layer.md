@@ -1,6 +1,6 @@
 # 02. Слой языковой обработки и поиска
 
-Статус: черновик · Последнее обновление: 2026-10-17
+Статус: черновик · Последнее обновление: 2026-11-21
 
 Это научное ядро курсовой. Всё остальное — обвязка вокруг него.
 
@@ -457,4 +457,4 @@ JobMatchAI и работа по multilingual skill extraction опираются
 
 Закрыты: Q2, Q5, Q11 (BM25 / `pg_textsearch`), Q12 (BM25 + sparse BGE-M3), Q27 (OpenRouter, paid models for json_schema).
 
-Объяснение Q11 («зачем BM25») — [llm-lexical-graph-summary.md](llm-lexical-graph-summary.md). Q28 (замер TEI на CPU) зафиксирован в бенчмарке. Открыт выбор конкретной модели OpenRouter.
+Объяснение Q11 («зачем BM25») — [llm-lexical-graph-summary.md](llm-lexical-graph-summary.md). Q28 (замер TEI на CPU) зафиксирован в бенчмарке. Модель OpenRouter — `z-ai/glm-5.3-flash` (ADR-054).

@@ -18,6 +18,7 @@ export const ENV = {
   databaseUrl: 'DATABASE_URL',
   redisUrl: 'REDIS_URL',
   teiEmbedUrl: 'TEI_EMBED_URL',
+  teiMinilmUrl: 'TEI_MINILM_URL',
   llmServiceUrl: 'LLM_SERVICE_URL',
   escoDir: 'ESCO_DIR',
 } as const;

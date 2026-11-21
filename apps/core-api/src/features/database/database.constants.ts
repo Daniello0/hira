@@ -1,5 +1,8 @@
-/** BGE-M3 dense width. Every embedding column uses this size. */
+/** BGE-M3 dense width. The production embedding columns use this size. */
 export const EMBEDDING_DIMENSION = 1024;
+
+/** MiniLM-L12 width. The ablation column `embedding_minilm` uses this size. */
+export const MINILM_DIMENSION = 384;
 
 /** HNSW graph degree from Wiki/04-data-model.md. */
 export const HNSW_M = 16;

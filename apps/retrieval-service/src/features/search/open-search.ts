@@ -1,7 +1,11 @@
+import { DenseEncoder } from '@hira/contracts';
 import type { Pool } from 'pg';
 import { ENV } from '../../common/constants/app.constants';
 import { EmbedQueryError, embedQuery, embedTexts, type EmbedPost } from '../dense/embed-query';
+import { searchMiniLm } from '../dense/minilm-search';
 import { searchDense } from '../dense/hnsw-search';
+import { parseSparseBatch } from '../lexical/sparse-vector';
+import { searchSparse } from '../lexical/sparse-search';
 import { explainVacancies } from '../explain/explain-skills';
 import { coverageFor, searchGraph } from '../graph/graph-search';
 import { loadKnownIds, loadLinkHits, resolveQuerySkills } from '../graph/load-link-hits';
@@ -9,31 +13,57 @@ import { searchBm25 } from '../lexical/bm25-search';
 import { loadPersonalContext } from '../personalize/load-profile';
 import { rerankTexts, type RerankPost } from '../rerank/rerank-client';
 import { loadVacancies } from './load-vacancy';
-import { RERANK_PASSAGE_CHARS, RERANK_REST_MS } from './search.constants';
-import type { BranchSearch } from './run-branches';
+import { EMBEDDING_WIDTH, MINILM_WIDTH, RERANK_PASSAGE_CHARS, RERANK_REST_MS } from './search.constants';
+import type { BranchSearch, DenseMode } from './run-branches';
 import type { SearchPorts } from './run-search';
 import { withClient } from './with-client';
 
 /** Read-only search bound to Postgres, the encoder, and the reranker. */
 export function openSearch(pool: Pool, env: NodeJS.ProcessEnv): SearchPorts {
   const embedUrl = env[ENV.teiEmbedUrl]?.trim() ?? '';
+  const minilmUrl = env[ENV.teiMinilmUrl]?.trim() ?? '';
   const rerankUrl = env[ENV.teiRerankUrl]?.trim() ?? '';
-  return { ...branchPorts(pool, embedUrl), ...cardPorts(pool, rerankUrl) };
+  return { ...branchPorts(pool, embedUrl, minilmUrl), ...cardPorts(pool, rerankUrl) };
 }
 
-function branchPorts(pool: Pool, embedUrl: string): BranchSearch {
+function branchPorts(pool: Pool, embedUrl: string, minilmUrl: string): BranchSearch {
   return {
     searchBm25: (query, filters) =>
       withClient(pool, (russian) =>
         withClient(pool, (english) => searchBm25(russian, query, filters, english)),
       ),
-    searchDense: (vector, filters) =>
-      withClient(pool, (client) => searchDense(client, vector, filters)),
-    embedQuery: (text) => embedLive(embedUrl, text),
+    searchDense: (vector, filters, mode) =>
+      withClient(pool, (client) => denseOf(client, vector, filters, mode)),
+    embedQuery: (text, encoder) => embedFor(embedUrl, minilmUrl, text, encoder),
+    embedSparse: (text) => embedSparseLive(embedUrl, text),
+    searchSparse: (vector, filters) =>
+      withClient(pool, (client) => searchSparse(client, vector, filters)),
     resolveSkills: (mentions) =>
       withClient(pool, (client) => resolveLive(client, embedUrl, mentions)),
     searchGraph: (ids, filters) => withClient(pool, (client) => searchGraph(client, ids, filters)),
   };
+}
+
+function denseOf(
+  client: Parameters<typeof searchDense>[0],
+  vector: readonly number[],
+  filters: Parameters<typeof searchDense>[2],
+  mode: DenseMode | undefined,
+): Promise<Awaited<ReturnType<typeof searchDense>>> {
+  if (mode?.encoder === DenseEncoder.MiniLm) {
+    return searchMiniLm(client, vector, filters, mode.query, mode.domainBoost);
+  }
+  return searchDense(client, vector, filters);
+}
+
+function embedFor(
+  embedUrl: string,
+  minilmUrl: string,
+  text: string,
+  encoder: DenseEncoder = DenseEncoder.BgeM3,
+): Promise<number[]> {
+  if (encoder === DenseEncoder.MiniLm) return embedLive(minilmUrl, text, MINILM_WIDTH);
+  return embedLive(embedUrl, text, EMBEDDING_WIDTH);
 }
 
 function cardPorts(pool: Pool, rerankUrl: string): Omit<SearchPorts, keyof BranchSearch> {
@@ -60,9 +90,20 @@ async function resolveLive(
   });
 }
 
-async function embedLive(baseUrl: string, text: string): Promise<number[]> {
+async function embedLive(baseUrl: string, text: string, width: number): Promise<number[]> {
   if (baseUrl.length === 0) throw new EmbedQueryError('TEI_EMBED_URL is not set');
-  return embedQuery(livePost(), baseUrl, text);
+  return embedQuery(livePost(), baseUrl, text, width);
+}
+
+async function embedSparseLive(baseUrl: string, text: string) {
+  if (baseUrl.length === 0) throw new EmbedQueryError('TEI_EMBED_URL is not set');
+  const body = await livePost().post(`${baseUrl.replace(/\/$/, '')}/embed_sparse`, {
+    inputs: [text],
+    truncate: true,
+  });
+  const row = parseSparseBatch(body, 1)[0];
+  if (row === undefined) throw new EmbedQueryError('sparse response is not a batch');
+  return row;
 }
 
 async function embedLiveTexts(baseUrl: string, texts: readonly string[]): Promise<number[][]> {

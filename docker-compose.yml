@@ -50,6 +50,20 @@ services:
       start_period: 600s
     restart: unless-stopped
 
+  tei-minilm:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.9
+    profiles: ['ablation']
+    command:
+      - '--model-id'
+      - 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
+      - '--max-batch-tokens'
+      - '512'
+    volumes:
+      - tei-minilm:/data
+    healthcheck:
+      <<: *tei-health
+    restart: unless-stopped
+
   tei-rerank:
     image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.9
     command: ['--model-id', 'BAAI/bge-reranker-v2-m3', '--max-batch-tokens', '8192']
@@ -167,7 +181,10 @@ services:
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?INTERNAL_API_TOKEN is required}
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       TEI_EMBED_URL: http://tei:80
+      TEI_MINILM_URL: ${TEI_MINILM_URL:-}
       TEI_RERANK_URL: http://tei-rerank:80
+    ports:
+      - '127.0.0.1:4001:4001'
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -195,7 +212,7 @@ services:
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?INTERNAL_API_TOKEN is required}
       REDIS_URL: redis://redis:6379
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
-      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-z-ai/glm-5.3-flash}
     depends_on:
       redis:
         condition: service_healthy
@@ -219,6 +236,7 @@ services:
       REDIS_URL: redis://redis:6379
       INGEST_LIMIT: ${INGEST_LIMIT:-2000}
       TEI_EMBED_URL: http://tei:80
+      TEI_MINILM_URL: ${TEI_MINILM_URL:-}
       LLM_SERVICE_URL: http://llm-service:4002
       # ESCO CSVs from ESCO_HOST_DIR are mounted at /app/esco; with no CSVs the import is skipped.
       ESCO_DIR: ${ESCO_DIR:-/app/esco}
@@ -272,6 +290,7 @@ services:
 volumes:
   postgres-data:
   tei-embed:
+  tei-minilm:
   tei-rerank:
   library-data:
   speech-models:

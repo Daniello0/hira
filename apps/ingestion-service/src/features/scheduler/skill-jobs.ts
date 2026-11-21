@@ -22,6 +22,7 @@ import {
   QUEUE_PREFIX,
   SKILL_BATCH_SIZE,
 } from '../ingestion.constants';
+import { embedAblationVectors } from '../embed/embed-ablation';
 import { requestEmbeddings, type EmbedPost } from '../embed/embed-client';
 import { embedPendingChunks } from '../embed/embed-chunks';
 import { surfaceVector } from '../embed/surface-vector';
@@ -233,12 +234,13 @@ export async function runEmbedding(
   const vacancies = await embedVacancies(client, source, baseUrl);
   const duplicates = vacancies.updated > 0 ? await confirmDuplicates(client) : noErrors();
   const chunks = await embedPendingChunks(client, source, baseUrl, liveEmbed());
+  const ablation = await embedAblationVectors(client, source, env, liveEmbed());
   const skills = await embedSkillNames(client, baseUrl);
-  const failedCount = vacancies.failed + duplicates.failed + chunks.failed + skills.failed;
+  const failedCount = vacancies.failed + duplicates.failed + chunks.failed + ablation.failed + skills.failed;
   return finish(
-    vacancies.updated + chunks.updated + skills.updated,
+    vacancies.updated + chunks.updated + ablation.updated + skills.updated,
     failedCount,
-    [...vacancies.errors, ...duplicates.errors, ...chunks.errors],
+    [...vacancies.errors, ...duplicates.errors, ...chunks.errors, ...ablation.errors],
     now,
   );
 }

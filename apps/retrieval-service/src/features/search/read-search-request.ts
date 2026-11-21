@@ -1,4 +1,6 @@
 import {
+  DenseEncoder,
+  LexicalMode,
   QueryComplexity,
   RetrievalBranch,
   SeniorityLevel,
@@ -103,6 +105,9 @@ function readOptions(value: unknown): RetrievalOptions | undefined | 'invalid' {
   if (!isRecord(value) || !validBranches(value.branches) || !validFlag(value.rerank))
     return 'invalid';
   if (!validWeights(value.branchWeights) || !validFlag(value.personalize)) return 'invalid';
+  if (!validLexical(value.lexical) || !validEncoder(value.encoder) || !validFlag(value.domainBoost)) {
+    return 'invalid';
+  }
   return optionsOf(value);
 }
 
@@ -112,7 +117,18 @@ function optionsOf(value: Record<string, unknown>): RetrievalOptions {
     rerank: value.rerank as boolean | undefined,
     branchWeights: value.branchWeights as RetrievalOptions['branchWeights'],
     personalize: value.personalize as boolean | undefined,
+    lexical: value.lexical as RetrievalOptions['lexical'],
+    encoder: value.encoder as RetrievalOptions['encoder'],
+    domainBoost: value.domainBoost as boolean | undefined,
   };
+}
+
+function validLexical(value: unknown): boolean {
+  return value === undefined || Object.values(LexicalMode).includes(value as LexicalMode);
+}
+
+function validEncoder(value: unknown): boolean {
+  return value === undefined || Object.values(DenseEncoder).includes(value as DenseEncoder);
 }
 
 function limitOf(value: unknown): number | null {

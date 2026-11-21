@@ -39,7 +39,7 @@
 
 1. Начни с [00-vision-and-scope.md](00-vision-and-scope.md) — там договорённости по объёму работы. Имя и новые поверхности — [11-hira.md](11-hira.md).
 2. Потом [02-retrieval-layer.md](02-retrieval-layer.md) — это научное ядро курсовой, всё остальное вокруг него.
-3. [09-open-questions.md](09-open-questions.md) — закрытые решения раундов 1–5. Объяснение Q11 — в [llm-lexical-graph-summary.md](llm-lexical-graph-summary.md). Открытым остаётся выбор модели OpenRouter (Q28 — замер, уже зафиксирован).
+3. [09-open-questions.md](09-open-questions.md) — закрытые решения раундов 1–7. Модель OpenRouter — `z-ai/glm-5.3-flash` (ADR-054). Объяснение Q11 — в [llm-lexical-graph-summary.md](llm-lexical-graph-summary.md). Q28 — замер, уже зафиксирован.
 
 ## Соглашения
 

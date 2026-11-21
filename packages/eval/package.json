@@ -1,0 +1,12 @@
+{
+  "name": "@hira/eval",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "eval": "node dist/cli.js"
+  },
+  "dependencies": {
+    "@hira/contracts": "*"
+  }
+}

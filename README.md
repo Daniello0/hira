@@ -20,7 +20,7 @@ npm workspaces:
 | `apps/ingestion-service` | Express, порт 4003, только внутри сети Compose |
 | `infra/postgres` | PostgreSQL 17, pgvector, `pg_trgm`, `pg_textsearch` |
 
-Наружу Compose публикует только `web` (3000) и `core-api` (4000). У каждого сервиса есть `GET /health` и `GET /health/ready`.
+Наружу Compose публикует `web` (3000), `core-api` (4000) и `retrieval-service` только на `127.0.0.1:4001` — туда бьёт `npm run eval`, квоту чата это не тратит. У каждого сервиса есть `GET /health` и `GET /health/ready`.
 
 ## Локальный запуск
 
@@ -30,7 +30,7 @@ npm workspaces:
 cp .env.example .env
 ```
 
-В `.env` задайте как минимум `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `INTERNAL_API_TOKEN` и `JWT_SECRET`. Секрет — не короче 32 символов: им подписывается access JWT. Пароль базы — без символов, которые ломают URL или подстановку Compose (`@`, `:`, `/`, `$`). `WEB_ORIGIN` — origin фронтенда для CORS с cookie; пустое значение значит `http://localhost:3000`. `OPENROUTER_API_KEY` можно оставить пустым, пока не вызывается LLM.
+В `.env` задайте как минимум `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `INTERNAL_API_TOKEN` и `JWT_SECRET`. Секрет — не короче 32 символов: им подписывается access JWT. Пароль базы — без символов, которые ломают URL или подстановку Compose (`@`, `:`, `/`, `$`). `WEB_ORIGIN` — origin фронтенда для CORS с cookie; пустое значение значит `http://localhost:3000`. `OPENROUTER_API_KEY` можно оставить пустым, пока не вызывается LLM. Модель — `z-ai/glm-5.3-flash` (строгий `json_schema`, ADR-054). Своё значение задаётся `OPENROUTER_MODEL`.
 
 ```bash
 npm install
@@ -110,6 +110,57 @@ docker compose exec ingestion-service node -e "fetch('http://127.0.0.1:4003/inte
 | `SOURCE_LINKEDIN_DAILY_CAP`, `SOURCE_INDEED_DAILY_CAP` | `150`, `100` | Суточный лимит HTTP-запросов к источнику |
 | `ESCO_HOST_DIR` | `./data/esco` | Папка с CSV ESCO v1.1.1 на хосте; монтируется в `/app/esco` только для чтения |
 | `ESCO_DIR` | `/app/esco` | Путь внутри контейнера; без CSV импорт пропускается |
+
+### Оценка (глава 4)
+
+Запросы — `benchmark/queries.json` (30 штук, из них 16 из курсовой 2026). Оценки релевантности пишет автор в `benchmark/qrels.json`, модель их не ставит. Прогон не вызывает LLM: намерение собирается из текста запроса, различия абляций — только в поиске.
+
+```bash
+export INTERNAL_API_TOKEN=...   # то же значение, что в .env; скрипт .env сам не читает
+npm run eval -- --config 1a
+npm run eval --               # все 11 конфигураций
+```
+
+Строки `0`, `2` (MiniLM) и `1b`, `1c` (разреженный BGE-M3) требуют колонок из миграции `AblationVectors` и заполненных векторов. MiniLM поднимается отдельно, чтобы не делить память с BGE-M3:
+
+```bash
+# в .env: TEI_MINILM_URL=http://tei-minilm:80
+COMPOSE_BAKE=0 docker compose --profile ablation up -d tei-minilm
+```
+
+Пока `qrels.json` пуст, в `benchmark/results/` будут списки id и латентность, без nDCG.
+
+### Ночной сбор и обработка
+
+Один прогон ограничен `INGEST_LIMIT` (по умолчанию 2000). Чтобы набрать корпус к записке, поднимите лимит и оставьте стенд на ночь: cron сам повторит сбор каждые 6 часов, проверку живости в 03:00, граф в 04:00, а навыки и эмбеддинги — каждые 15 минут. LinkedIn и Indeed не включайте: их страницы вакансий запрещены `robots.txt` или закрыты.
+
+```bash
+# в .env, затем пересоздать ingestion-service
+INGEST_LIMIT=5000
+SKILL_EXTRACTION_ENABLED=true
+LLM_DAILY_BUDGET=200
+
+COMPOSE_BAKE=0 docker compose up -d ingestion-service
+
+# четыре включённых источника, по одному прогону сейчас; остальное догонит расписание
+for source in RABOTA_BY GSZ HABR_CAREER PRACA_BY; do
+  docker compose exec -T ingestion-service node -e \
+    "fetch('http://127.0.0.1:4003/internal/v1/runs',{method:'POST',headers:{'content-type':'application/json','X-Internal-Token':process.env.INTERNAL_API_TOKEN},body:JSON.stringify({source:'$source',jobType:'INCREMENTAL'})}).then(r=>r.text()).then(console.log)"
+done
+```
+
+Утром имеет смысл отдельно добить то, что не успело за 15 минут:
+
+```bash
+for source in RABOTA_BY GSZ HABR_CAREER PRACA_BY; do
+  for job in EXTRACT_SKILLS EMBED GRAPH; do
+    docker compose exec -T ingestion-service node -e \
+      "fetch('http://127.0.0.1:4003/internal/v1/runs',{method:'POST',headers:{'content-type':'application/json','X-Internal-Token':process.env.INTERNAL_API_TOKEN},body:JSON.stringify({source:'$source',jobType:'$job'})}).then(r=>r.text()).then(console.log)"
+  done
+done
+```
+
+`GRAPH` достаточно одного раза: импорт ESCO берёт CSV из `ESCO_HOST_DIR` (по умолчанию `./data/esco`). Без файлов импорт пропускается. Статус прогона — `GET /internal/v1/runs/<id>` из того же контейнера.
 
 ### Как тратить меньше LLM
 
