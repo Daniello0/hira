@@ -59,8 +59,11 @@ export const RECONCILE_LIMIT_FACTOR = 5;
 /** Prefix of fixed BullMQ job ids for cron ticks. BullMQ forbids ':' in custom ids. */
 export const CRON_JOB_ID_PREFIX = 'cron';
 
-/** Upper bound on list pages read per query, whatever `INGEST_LIMIT` says. */
-export const MAX_LIST_PAGES = 50;
+/**
+ * Upper bound on list pages read per query, whatever `INGEST_LIMIT` says.
+ * Fifty pages stopped GSZ near 500 cards and Habr near 1 250, short of the 10 000 corpus.
+ */
+export const MAX_LIST_PAGES = 400;
 /** Share of Cyrillic letters from which a vacancy is stored as Russian. */
 export const CYRILLIC_RU_SHARE = 0.3;
 export const BELARUS_COUNTRY_CODE = 'BY';
