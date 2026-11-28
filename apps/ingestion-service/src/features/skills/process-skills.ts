@@ -9,6 +9,8 @@ export interface PendingSkillVacancy {
   externalId: string;
   title: string;
   description: string;
+  /** Structured skills from the source card, if the connector filled them. */
+  skillsText: string;
   contentHash: string;
 }
 

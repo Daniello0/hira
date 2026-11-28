@@ -55,15 +55,21 @@ COMPOSE_BAKE=0 docker compose up --build postgres redis core-api retrieval-servi
 
 ### Порядок старта
 
-`postgres`, `redis` → `migrate` (создаёт схему и завершается) → `core-api`, `llm-service`, `ingestion-service` → `tei-rerank` → `tei` (первый старт ~10 минут, качает модели) → `retrieval-service` → `web`. `ingestion-service` ждёт только старта `llm-service`, TEI не ждёт: эмбеддинги догоняются на 15-минутном тике, когда TEI поднимется.
+`postgres`, `redis` → `migrate` (создаёт схему и завершается) → `core-api`, `llm-service`, `ingestion-service` → `tei` (первый старт ~10 минут, качает BGE-M3) → `retrieval-service` → `web`. `tei-rerank` нужен только поиску (`retrieval-service`), для ingestion его можно не поднимать. `ingestion-service` ждёт только старта `llm-service`; эмбеддинги догоняются, когда `tei` healthy. Если поднимаете оба TEI на узком по RAM Docker: сначала `tei-rerank`, после healthy — `tei`.
 
-### Минимальный стек без TEI
+### Сбор и обработка (без поиска и без reranker)
+
+```bash
+COMPOSE_BAKE=0 docker compose up -d postgres redis tei llm-service ingestion-service
+```
+
+`tei-rerank` не нужен: эмбеддинги идут в `tei` (`/embed`), реранкер — только в `retrieval-service`. Без `tei` сбор и навыки работают, `EMBED` ждёт подъёма энкодера.
+
+### Минимальный UI-стек без TEI
 
 ```bash
 COMPOSE_BAKE=0 docker compose up --build postgres redis migrate core-api llm-service ingestion-service web
 ```
-
-`retrieval-service` сюда не входит: он зависит от здоровых `tei` и `tei-rerank` и потянет их за собой. Без TEI сбор и извлечение навыков работают, прогоны `EMBED` завершаются ошибкой `TEI_EMBED_URL`/сети до подъёма TEI.
 
 ### С телефона по локальной сети
 
@@ -85,35 +91,29 @@ docker compose exec ingestion-service node -e "fetch('http://127.0.0.1:4003/inte
 
 Тело: `{ "source": "<RABOTA_BY|GSZ|HABR_CAREER|PRACA_BY|LINKEDIN|INDEED>", "jobType": "<INCREMENTAL|LIVENESS|RECONCILE|EXTRACT_SKILLS|EMBED|GRAPH>" }`. Ответ `202` — запись прогона; статус — `GET /internal/v1/runs/<id>`. Выключенный источник отвечает `400` с именем переменной, которую нужно включить. `GRAPH` (импорт ESCO и пересчёт графа навыков) принимает любой источник — он только записывается в журнал. Объём одного прогона ограничен `INGEST_LIMIT` (по умолчанию 2000), `RECONCILE` читает в 5 раз больше.
 
-### Расписание
+### Пайплайны (пока `ingestion-service` запущен)
 
-| Задача | Когда |
-|---|---|
-| `INCREMENTAL` rabota.by, ГСЗ, Хабр Карьера, praca.by | каждые 6 ч |
-| `INCREMENTAL` LinkedIn, Indeed | 02:00, с суточным лимитом запросов |
-| `LIVENESS` (проверка закрытых) | 03:00 |
-| `GRAPH` | 04:00 |
-| `RECONCILE` белорусских источников | воскресенье 05:00 |
-| `EXTRACT_SKILLS`, `EMBED` | каждые 15 мин |
+Для каждого включённого источника — свои непрерывные цепочки BullMQ: сбор, живость, сверка, извлечение навыков и эмбеддинги. Следующий тик ставится сразу после предыдущего; если делать было нечего — пауза 250 мс (не cron). До **трёх** источников обрабатываются параллельно (`INGEST_PIPELINE_CONCURRENCY` / `SKILL_PIPELINE_CONCURRENCY`).
 
-Тик cron с фиксированным id не ставится в очередь второй раз, пока прошлый ждёт или идёт.
+Ручной `POST /internal/v1/runs` по-прежнему доступен. Job с фиксированным id не дублируется, пока прошлый ждёт или идёт.
 
 ### Переменные ingestion-service
 
 | Переменная | По умолчанию | Смысл |
 |---|---|---|
-| `SKILL_EXTRACTION_ENABLED` | `true` | Выключатель извлечения навыков (вызовов LLM) |
-| `LLM_DAILY_BUDGET` | `200` | Вызовов `extract-skills` в сутки (UTC), счётчик в Redis; по 5 вакансий на вызов |
+| `SKILL_EXTRACTION_ENABLED` | `true` | Запускает очередь `EXTRACT_SKILLS` |
+| `SKILL_EXTRACTION_USE_LLM` | `false` | `true` — пачки по 5 вакансий в `llm-service`; `false` — лексика ESCO + TEI (BGE-M3) |
+| `LLM_DAILY_BUDGET` | `200` | Только при `SKILL_EXTRACTION_USE_LLM=true`: вызовов в сутки (UTC), счётчик в Redis |
 | `SOURCE_RABOTA_BY_ENABLED`, `SOURCE_GSZ_ENABLED`, `SOURCE_HABR_CAREER_ENABLED`, `SOURCE_PRACA_BY_ENABLED` | `true` | Источники 1–4 |
-| `SOURCE_LINKEDIN_ENABLED` | `true` | Гостевые страницы LinkedIn. `robots.txt` запрещает всё для `User-agent: *`; сбор всё равно идёт, пауза 10–15 с, не больше 150 запросов в сутки (ADR-055) |
-| `SOURCE_INDEED_ENABLED` | `true` | Публичные страницы Indeed. `robots.txt` не останавливает прогон. Ответ Cloudflare 403 остаётся ошибкой карточки, не обходится |
+| `SOURCE_LINKEDIN_ENABLED` | `false` | Гостевые страницы LinkedIn. По умолчанию **выкл.** (Cloudflare/медленно); см. Wiki/03 §1.3.1 |
+| `SOURCE_INDEED_ENABLED` | `false` | Indeed. По умолчанию **выкл.** (403 Cloudflare, низкая скорость); см. Wiki/03 §1.3.1 |
 | `SOURCE_LINKEDIN_DAILY_CAP`, `SOURCE_INDEED_DAILY_CAP` | `150`, `100` | Суточный лимит HTTP-запросов к источнику |
 | `ESCO_HOST_DIR` | `./data/esco` | Папка с CSV ESCO v1.1.1 на хосте; монтируется в `/app/esco` только для чтения |
 | `ESCO_DIR` | `/app/esco` | Путь внутри контейнера; без CSV импорт пропускается |
 
 ### Оценка (глава 4)
 
-Запросы — `benchmark/queries.json` (30 штук, из них 16 из курсовой 2026). Оценки релевантности пишет автор в `benchmark/qrels.json`, модель их не ставит. Прогон не вызывает LLM: намерение собирается из текста запроса, различия абляций — только в поиске.
+Запросы — `benchmark/queries.json` (30 штук, набор Hira). Оценки релевантности пишет автор в `benchmark/qrels.json`, модель их не ставит. Прогон не вызывает LLM: намерение собирается из текста запроса, различия абляций — только в поиске.
 
 ```bash
 export INTERNAL_API_TOKEN=...   # то же значение, что в .env; скрипт .env сам не читает
@@ -130,9 +130,9 @@ COMPOSE_BAKE=0 docker compose --profile ablation up -d tei-minilm
 
 Пока `qrels.json` пуст, в `benchmark/results/` будут списки id и латентность, без nDCG.
 
-### Ночной сбор и обработка
+### Сбор корпуса
 
-Один прогон ограничен `INGEST_LIMIT` (по умолчанию 2000). Чтобы набрать корпус к записке, поднимите лимит и оставьте стенд на ночь: cron сам повторит сбор каждые 6 часов, проверку живости в 03:00, граф в 04:00, а навыки и эмбеддинги — каждые 15 минут. LinkedIn и Indeed не включайте: их страницы вакансий запрещены `robots.txt` или закрыты.
+Один прогон ограничен `INGEST_LIMIT` (по умолчанию 2000). Поднимите лимит и оставьте `ingestion-service` включённым: сбор, embed и навыки крутятся сами без cron. LinkedIn и Indeed лучше не включать: их страницы вакансий запрещены `robots.txt` или закрыты.
 
 ```bash
 # в .env, затем пересоздать ingestion-service
@@ -141,33 +141,17 @@ SKILL_EXTRACTION_ENABLED=true
 LLM_DAILY_BUDGET=200
 
 COMPOSE_BAKE=0 docker compose up -d ingestion-service
-
-# четыре включённых источника, по одному прогону сейчас; остальное догонит расписание
-for source in RABOTA_BY GSZ HABR_CAREER PRACA_BY; do
-  docker compose exec -T ingestion-service node -e \
-    "fetch('http://127.0.0.1:4003/internal/v1/runs',{method:'POST',headers:{'content-type':'application/json','X-Internal-Token':process.env.INTERNAL_API_TOKEN},body:JSON.stringify({source:'$source',jobType:'INCREMENTAL'})}).then(r=>r.text()).then(console.log)"
-done
 ```
 
-Утром имеет смысл отдельно добить то, что не успело за 15 минут:
-
-```bash
-for source in RABOTA_BY GSZ HABR_CAREER PRACA_BY; do
-  for job in EXTRACT_SKILLS EMBED GRAPH; do
-    docker compose exec -T ingestion-service node -e \
-      "fetch('http://127.0.0.1:4003/internal/v1/runs',{method:'POST',headers:{'content-type':'application/json','X-Internal-Token':process.env.INTERNAL_API_TOKEN},body:JSON.stringify({source:'$source',jobType:'$job'})}).then(r=>r.text()).then(console.log)"
-  done
-done
-```
-
-`GRAPH` достаточно одного раза: импорт ESCO берёт CSV из `ESCO_HOST_DIR` (по умолчанию `./data/esco`). Без файлов импорт пропускается. Статус прогона — `GET /internal/v1/runs/<id>` из того же контейнера.
+Импорт ESCO — из `ESCO_HOST_DIR` (по умолчанию `./data/esco`); без CSV импорт пропускается. Статус прогона — `GET /internal/v1/runs/<id>` или логи контейнера.
 
 ### Как тратить меньше LLM
 
+- По умолчанию `SKILL_EXTRACTION_USE_LLM=false`: навыки с корпуса без OpenRouter, нужен `TEI_EMBED_URL`.
 - `SKILL_EXTRACTION_ENABLED=false` — навыки не извлекаются вовсе; эмбеддинги и поиск работают (эмбеддинг не ждёт навыков).
-- `LLM_DAILY_BUDGET=20` — потолок вызовов в сутки; на исчерпании тик останавливается до завтра.
-- Ответ `429` от llm-service останавливает тик до следующих 15 минут; вакансия, на которой модель трижды ошиблась, больше не берётся.
-- Ручной прогон `EXTRACT_SKILLS` и cron не обрабатывают один источник одновременно (advisory lock).
+- `SKILL_EXTRACTION_USE_LLM=true` + `LLM_DAILY_BUDGET=20` — потолок вызовов в сутки; на исчерпании тик останавливается до завтра.
+- Ответ `429` от llm-service останавливает текущий тик; цепочка продолжается после короткой паузы. Вакансия, на которой модель трижды ошиблась, больше не берётся.
+- Ручной прогон `EXTRACT_SKILLS` и фоновая цепочка не обрабатывают один источник одновременно (advisory lock).
 
 ## Лицензия
 

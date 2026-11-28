@@ -51,12 +51,13 @@ function readPending(row: Record<string, unknown>): PendingSkillVacancy {
     externalId: String(row.externalId),
     title: String(row.title),
     description: String(row.description ?? ''),
+    skillsText: String(row.skillsText ?? ''),
     contentHash: String(row.contentHash ?? ''),
   };
 }
 
 const PENDING_SKILLS = `SELECT id::text AS id, external_id AS "externalId", title, description,
-  content_hash AS "contentHash"
+  skills_text AS "skillsText", content_hash AS "contentHash"
   FROM vacancies
   WHERE source = $1 AND status = 'ACTIVE' AND skills_extracted_at IS NULL
     AND skill_extract_failures < $3
@@ -64,7 +65,7 @@ const PENDING_SKILLS = `SELECT id::text AS id, external_id AS "externalId", titl
   LIMIT $2`;
 
 const PENDING_EMBEDDINGS = `SELECT id::text AS id, external_id AS "externalId", title, description,
-  content_hash AS "contentHash"
+  skills_text AS "skillsText", content_hash AS "contentHash"
   FROM vacancies
   WHERE source = $1 AND status = 'ACTIVE' AND embedding IS NULL
   ORDER BY id

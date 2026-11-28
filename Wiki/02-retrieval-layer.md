@@ -366,21 +366,21 @@ interface MatchExplanation {
 |---|---|---|
 | `understand` | строгий `json_schema` | OpenRouter — модель с structured output (**даже платная**) |
 | `generate` | качество текста, стриминг | OpenRouter |
-| `extract-skills` | дёшево, объём большой | OpenRouter, батчи, кэш по `content_hash` |
+| `extract-skills` (корпус) | локально, объём большой | лексика + TEI; OpenRouter только при `SKILL_EXTRACTION_USE_LLM=true` |
 | `summarize-chat`, `extract-memory` | дёшево | OpenRouter |
 | `parse-resume` | structured output | OpenRouter |
 
-**Практика:** `extract-skills` на dev — подвыборка 500–1000 вакансий; полный прогон — один раз перед финальными замерами. Кэш LLM в Redis. Бенчмарк: `SearchIntent` кэшируется на диск.
+**Практика:** корпусное извлечение по умолчанию без OpenRouter; полный прогон по всему корпусу — перед финальными замерами. LLM-путь — запасной. Бенчмарк: `SearchIntent` кэшируется на диск.
 
 ---
 
 ## 5. Извлечение и нормализация навыков
 
-Без этого шага граф не построится. Пайплайн на стороне `ingestion-service`:
+Без этого шага граф не построится. Пайплайн на стороне `ingestion-service` (ADR-058):
 
-1. **Извлечение.** LLM читает описание вакансии и возвращает список навыков с типом (`hard` / `soft` / `tool` / `language`), важностью (`required` / `preferred`) и цитатой-обоснованием из текста. Structured output, батчинг, кэш по `content_hash`.
+1. **Извлечение (по умолчанию без генеративной LLM).** `SKILL_EXTRACTION_USE_LLM=false`: (а) токены из `skills_text`, если коннектор их положил; (б) поиск по лексиконе ESCO (`canonical_name` + `skill_aliases`) в `title`/`description`; (в) куски текста (до 8 × 400 символов) эмбеддятся в TEI (BGE-M3), соседи в `skills.embedding` с порогом 0.85. Важность `required`/`preferred` — по маркерам в окне ±48 символов вокруг совпадения. Опционально `SKILL_EXTRACTION_USE_LLM=true` — старый путь `extract-skills` пачкой по 5 под `LLM_DAILY_BUDGET`.
 2. **Нормализация к канону.** Каскад: точное совпадение → таблица синонимов → нечёткое совпадение `pg_trgm` (порог 0.8) → векторное сопоставление по эмбеддингу названия навыка (порог 0.85) → создание нового узла-кандидата с флагом `needs_review`.
-3. **Пополнение графа.** Рёбра `REQUIRES` с весами; пересчёт `RELATED_TO` по нормированной PMI раз в сутки (ADR-036); пересчёт IDF навыков.
+3. **Пополнение графа.** Рёбра `REQUIRES` с весами; пересчёт `RELATED_TO` по нормированной PMI раз в сутки (ADR-036); пересчёт IDF навыков. PMI/IDF и импорт ESCO **не** вызывают LLM.
 
 ### Про таксономию
 

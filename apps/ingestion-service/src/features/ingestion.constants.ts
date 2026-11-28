@@ -50,10 +50,12 @@ export const JOB_TYPES = [
 /** Jobs that download pages from the source and therefore need it enabled. */
 export const SOURCE_JOB_TYPES = [JOB_INCREMENTAL, JOB_LIVENESS, JOB_RECONCILE] as const;
 
-export const SIX_HOURLY_CRON = '0 */6 * * *';
-export const NIGHTLY_COLLECT_CRON = '0 2 * * *';
-export const LIVENESS_CRON = '0 3 * * *';
-export const RECONCILE_CRON = '0 5 * * 0';
+/** How many source pipelines run ingest jobs at the same time (rabota.by, ГСЗ, Хабр by default). */
+export const INGEST_PIPELINE_CONCURRENCY = 3;
+/** Parallel embed / extract-skills chains across sources. */
+export const SKILL_PIPELINE_CONCURRENCY = 3;
+/** When a pipeline tick did no work, wait this long before the next (not a cron; avoids a hot loop). */
+export const CONTINUOUS_IDLE_POLL_MS = 250;
 /** A reconciliation run reads this many times the usual `INGEST_LIMIT`. */
 export const RECONCILE_LIMIT_FACTOR = 5;
 /** Prefix of fixed BullMQ job ids for cron ticks. BullMQ forbids ':' in custom ids. */
@@ -70,6 +72,12 @@ export const BELARUS_COUNTRY_CODE = 'BY';
 
 /** Vacancies sent to llm-service in one extract-skills call. */
 export const SKILL_BATCH_SIZE = 5;
+/** Max characters in one TEI chunk while matching skills. */
+export const DENSE_CHUNK_MAX_CHARS = 400;
+/** Caps TEI calls per vacancy during local skill extraction. */
+export const MAX_DENSE_CHUNKS_PER_VACANCY = 8;
+/** Neighbours kept per chunk embedding. */
+export const VECTOR_NEIGHBOURS_PER_CHUNK = 5;
 /** After this many failed extractions a vacancy is no longer claimed. */
 export const SKILL_MAX_FAILURES = 3;
 export const DEFAULT_LLM_DAILY_BUDGET = 200;
@@ -81,5 +89,6 @@ export const HTTP_TOO_MANY_REQUESTS = 429;
 /** Environment switches owned by ingestion-service. */
 export const INGESTION_ENV = {
   skillExtractionEnabled: 'SKILL_EXTRACTION_ENABLED',
+  skillExtractionUseLlm: 'SKILL_EXTRACTION_USE_LLM',
   llmDailyBudget: 'LLM_DAILY_BUDGET',
 } as const;

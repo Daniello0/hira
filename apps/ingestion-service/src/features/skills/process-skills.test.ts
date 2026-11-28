@@ -12,6 +12,7 @@ function vacancy(id: string): PendingSkillVacancy {
     externalId: id,
     title: 'Backend',
     description: 'нужен Python и Docker',
+    skillsText: '',
     contentHash: 'a'.repeat(64),
   };
 }

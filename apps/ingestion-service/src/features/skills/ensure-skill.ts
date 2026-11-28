@@ -22,7 +22,7 @@ export async function ensureReviewSkill(
     `INSERT INTO skill_aliases (skill_id, alias, lang, source)
      VALUES ($1, $2, $3, $4)
      ON CONFLICT (alias, lang) DO NOTHING`,
-    [skillId, surface.trim(), ALIAS_LANG, SkillAliasSource.Llm],
+    [skillId, surface.trim(), ALIAS_LANG, SkillAliasSource.Manual],
   );
   return skillId;
 }

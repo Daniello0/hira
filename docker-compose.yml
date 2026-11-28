@@ -35,13 +35,11 @@ services:
   tei:
     image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.9
     # Model context is 8192. A smaller arena makes TEI truncate a long vacancy.
-    # The reranker loads first: its startup peak plus a resident encoder does not fit in Docker.
+    # Ingestion needs only /embed here; tei-rerank is for retrieval-service (/rerank).
+    # On tight Docker RAM, start tei-rerank and wait until healthy before tei if both run.
     command: ['--model-id', 'BAAI/bge-m3', '--max-batch-tokens', '8192']
     volumes:
       - tei-embed:/data
-    depends_on:
-      tei-rerank:
-        condition: service_healthy
     healthcheck: &tei-health
       test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:80/health']
       interval: 30s
@@ -230,6 +228,7 @@ services:
         START_COMMAND: node dist/main.js
     environment:
       PORT: 4003
+      NODE_OPTIONS: ${INGESTION_NODE_OPTIONS:---max-old-space-size=768}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?INTERNAL_API_TOKEN is required}
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
@@ -241,13 +240,15 @@ services:
       # ESCO CSVs from ESCO_HOST_DIR are mounted at /app/esco; with no CSVs the import is skipped.
       ESCO_DIR: ${ESCO_DIR:-/app/esco}
       SKILL_EXTRACTION_ENABLED: ${SKILL_EXTRACTION_ENABLED:-true}
+      SKILL_EXTRACTION_USE_LLM: ${SKILL_EXTRACTION_USE_LLM:-false}
       LLM_DAILY_BUDGET: ${LLM_DAILY_BUDGET:-200}
       SOURCE_RABOTA_BY_ENABLED: ${SOURCE_RABOTA_BY_ENABLED:-true}
       SOURCE_GSZ_ENABLED: ${SOURCE_GSZ_ENABLED:-true}
       SOURCE_HABR_CAREER_ENABLED: ${SOURCE_HABR_CAREER_ENABLED:-true}
       SOURCE_PRACA_BY_ENABLED: ${SOURCE_PRACA_BY_ENABLED:-true}
-      SOURCE_LINKEDIN_ENABLED: ${SOURCE_LINKEDIN_ENABLED:-true}
-      SOURCE_INDEED_ENABLED: ${SOURCE_INDEED_ENABLED:-true}
+      # LinkedIn/Indeed: Cloudflare, низкая скорость — пока выключены (Wiki/03 §1.3.1).
+      SOURCE_LINKEDIN_ENABLED: ${SOURCE_LINKEDIN_ENABLED:-false}
+      SOURCE_INDEED_ENABLED: ${SOURCE_INDEED_ENABLED:-false}
       SOURCE_LINKEDIN_DAILY_CAP: ${SOURCE_LINKEDIN_DAILY_CAP:-150}
       SOURCE_INDEED_DAILY_CAP: ${SOURCE_INDEED_DAILY_CAP:-100}
     volumes:
@@ -260,7 +261,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-      # Started, not healthy: skill extraction retries on its 15-minute tick. TEI is not awaited
+      # Started, not healthy: skill extraction retries on the next pipeline tick. TEI is not awaited
       # (its first start takes ~10 minutes); embedding runs fail until it is up and then catch up.
       llm-service:
         condition: service_started
