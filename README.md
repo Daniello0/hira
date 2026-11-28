@@ -103,6 +103,7 @@ docker compose exec ingestion-service node -e "fetch('http://127.0.0.1:4003/inte
 |---|---|---|
 | `SKILL_EXTRACTION_ENABLED` | `true` | Запускает очередь `EXTRACT_SKILLS` |
 | `SKILL_EXTRACTION_USE_LLM` | `false` | `true` — пачки по 5 вакансий в `llm-service`; `false` — лексика ESCO + TEI (BGE-M3) |
+| `TEI_SPARSE_URL` | _(пусто)_ | Отдельный TEI с `/embed_sparse`; без него sparse-абляция не вызывается |
 | `LLM_DAILY_BUDGET` | `200` | Только при `SKILL_EXTRACTION_USE_LLM=true`: вызовов в сутки (UTC), счётчик в Redis |
 | `SOURCE_RABOTA_BY_ENABLED`, `SOURCE_GSZ_ENABLED`, `SOURCE_HABR_CAREER_ENABLED`, `SOURCE_PRACA_BY_ENABLED` | `true` | Источники 1–4 |
 | `SOURCE_LINKEDIN_ENABLED` | `false` | Гостевые страницы LinkedIn. По умолчанию **выкл.** (Cloudflare/медленно); см. Wiki/03 §1.3.1 |
