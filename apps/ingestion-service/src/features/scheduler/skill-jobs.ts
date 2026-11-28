@@ -250,7 +250,7 @@ async function extractClaimed(
     claim: async () => {
       const rows = await listPendingSkills(client, source, SKILL_CLAIM_LIMIT);
       if (llmExtractor !== null) llmExtractor.prime(rows);
-      else await localExtractor?.prime();
+      else await localExtractor?.prime(rows);
       return rows;
     },
     extract: (vacancy) =>

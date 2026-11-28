@@ -1,25 +1,31 @@
 import { Queue, Worker } from 'bullmq';
 import type { Router } from 'express';
 import { Redis } from 'ioredis';
-import cron from 'node-cron';
 import type { Logger } from 'pino';
 import type { Pool, PoolClient } from 'pg';
 import { IngestionStatus, type VacancySource } from '@hira/contracts';
 import { createRedisDailyCounter, type DailyCounter } from '../budget/daily-counter';
 import { dailyRequestCap } from '../connectors/registry';
 import {
+  INGEST_PIPELINE_CONCURRENCY,
   INGEST_QUEUE,
   JOB_EMBED,
   JOB_EXTRACT_SKILLS,
   JOB_GRAPH,
   QUEUE_PREFIX,
 } from '../ingestion.constants';
+import {
+  seedPipelineJobs,
+  wireContinuousRequeue,
+  type PipelineQueue,
+  type PipelineWorker,
+} from './continuous-pipeline';
 import { clearReindex } from '../reindex/clear-reindex';
 import { createRunsRouter } from '../runs/runs.router';
 import type { HttpGet } from '../connectors/collect-source';
 import { createDailyRates, fetchNbrbRates } from '../normalize/nbrb-rates';
 import { performIngest } from '../store/perform-ingest';
-import { createPgRunStore } from '../store/pg-run.store';
+import { createPgRunStore, type RunFinish } from '../store/pg-run.store';
 import {
   cronJobOptions,
   runEmbedding,
@@ -27,16 +33,39 @@ import {
   runSkillExtraction,
   startSkillWorkers,
 } from './skill-jobs';
-import { registerSkillIndexCron } from './skill-schedules';
+import { skillPipelineJobs } from './skill-schedules';
 import type { IngestJob, IngestQueue } from './schedules';
-import { registerIngestionCron } from './schedules';
+import { ingestionPipelineJobs } from './schedules';
+import { disabledSourcePipelineJobs, purgeDisabledPipelineJobs } from './purge-disabled-pipelines';
+import { closeOrphanedRuns } from '../store/reconcile-stale-runs';
 
 export interface Runtime {
   router: Router;
   close(): Promise<void>;
 }
 
-/** Starts the run API, the six-hour cron, and the BullMQ worker. */
+async function bootPipelines(
+  pool: Pool,
+  queue: Queue<IngestJob>,
+  skills: ReturnType<typeof startSkillWorkers>,
+  logger: Logger,
+): Promise<void> {
+  const bootAt = new Date();
+  const client = await pool.connect();
+  try {
+    const closed = await closeOrphanedRuns(client, bootAt);
+    if (closed > 0) logger.info({ closed }, 'marked stale ingestion runs as failed');
+  } finally {
+    client.release();
+  }
+  const pipelines = [queue as PipelineQueue, ...skills.pipelineQueues];
+  const disabled = disabledSourcePipelineJobs(process.env);
+  await purgeDisabledPipelineJobs(pipelines, disabled);
+  await seedPipelineJobs(queue as PipelineQueue, ingestionPipelineJobs());
+  await skills.seed(skillPipelineJobs());
+}
+
+/** Starts the run API, continuous ingest/embed pipelines, and BullMQ workers. */
 export function attachIngestionRuntime(
   pool: Pool,
   redisUrl: string,
@@ -57,15 +86,16 @@ export function attachIngestionRuntime(
   );
   const worker = new Worker<IngestJob>(
     INGEST_QUEUE,
-    (job) => handleJob(pool, job.data, { limit, logger, rates, budget }),
+    (job) => handleJob(pool, job.data, { limit, logger, rates, budget }).then((result) => result),
     {
       connection: workerConnection,
       prefix: QUEUE_PREFIX,
+      concurrency: INGEST_PIPELINE_CONCURRENCY,
     },
   );
-  registerIngestionCron(cron, queueAdapter(queue));
+  wireContinuousRequeue(worker as PipelineWorker, queue as PipelineQueue);
   const skills = startSkillWorkers(pool, redisUrl, logger, budget);
-  registerSkillIndexCron(cron, skills.queue);
+  void bootPipelines(pool, queue, skills, logger);
   worker.on('failed', (job, error) =>
     logger.error({ err: error, jobId: job?.id }, 'ingestion job failed'),
   );
@@ -103,15 +133,18 @@ interface JobContext {
   budget: DailyCounter;
 }
 
-async function handleJob(pool: Pool, job: IngestJob, context: JobContext): Promise<void> {
+async function handleJob(pool: Pool, job: IngestJob, context: JobContext): Promise<RunFinish> {
   const runs = createPgRunStore(pool);
   const runId = job.runId ?? (await runs.start(job.source, job.jobType, new Date())).id;
   const client = await pool.connect();
   try {
-    await runs.finish(runId, await runOne(client, job, context));
+    const result = await runOne(client, job, context);
+    await runs.finish(runId, result);
+    return result;
   } catch (error) {
     context.logger.error({ err: error, runId }, 'ingestion run failed');
-    await failRun(runs, runId, error);
+    const result = await failRunFinish(runs, runId, error);
+    return result;
   } finally {
     client.release();
   }
@@ -188,12 +221,12 @@ function liveHttp(): HttpGet {
   };
 }
 
-async function failRun(
+async function failRunFinish(
   runs: ReturnType<typeof createPgRunStore>,
   runId: string,
   error: unknown,
-): Promise<void> {
-  await runs.finish(runId, {
+): Promise<RunFinish> {
+  const result: RunFinish = {
     status: IngestionStatus.Failed,
     fetched: 0,
     created: 0,
@@ -202,7 +235,9 @@ async function failRun(
     failed: 1,
     errors: [{ message: error instanceof Error ? error.message : 'run failed' }],
     finishedAt: new Date(),
-  });
+  };
+  await runs.finish(runId, result);
+  return result;
 }
 
 async function closeAll(

@@ -52,8 +52,8 @@ export const SOURCE_JOB_TYPES = [JOB_INCREMENTAL, JOB_LIVENESS, JOB_RECONCILE] a
 
 /** How many source pipelines run ingest jobs at the same time (rabota.by, ГСЗ, Хабр by default). */
 export const INGEST_PIPELINE_CONCURRENCY = 3;
-/** Parallel embed / extract-skills chains across sources. */
-export const SKILL_PIPELINE_CONCURRENCY = 3;
+/** Parallel embed / extract-skills chains across sources (limits TEI pressure on CPU). */
+export const SKILL_PIPELINE_CONCURRENCY = 2;
 /** When a pipeline tick did no work, wait this long before the next (not a cron; avoids a hot loop). */
 export const CONTINUOUS_IDLE_POLL_MS = 250;
 /** A reconciliation run reads this many times the usual `INGEST_LIMIT`. */
@@ -75,7 +75,7 @@ export const SKILL_BATCH_SIZE = 5;
 /** Max characters in one TEI chunk while matching skills. */
 export const DENSE_CHUNK_MAX_CHARS = 400;
 /** Caps TEI calls per vacancy during local skill extraction. */
-export const MAX_DENSE_CHUNKS_PER_VACANCY = 8;
+export const MAX_DENSE_CHUNKS_PER_VACANCY = 4;
 /** Neighbours kept per chunk embedding. */
 export const VECTOR_NEIGHBOURS_PER_CHUNK = 5;
 /** After this many failed extractions a vacancy is no longer claimed. */

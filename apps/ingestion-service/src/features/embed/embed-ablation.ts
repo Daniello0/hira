@@ -27,7 +27,9 @@ export async function embedAblationVectors(
   env: NodeJS.ProcessEnv,
   post: EmbedPost,
 ): Promise<AblationEmbedCounts> {
-  const sparse = await fillSparse(client, source, env[ENV.teiEmbedUrl]?.trim() ?? '', post);
+  const sparseUrl = env[ENV.teiSparseUrl]?.trim() ?? '';
+  const sparse =
+    sparseUrl.length === 0 ? none() : await fillSparse(client, source, sparseUrl, post);
   const minilmUrl = env[ENV.teiMinilmUrl]?.trim() ?? '';
   const minilm = minilmUrl.length === 0 ? none() : await fillMinilm(client, source, minilmUrl, post);
   return mergeCounts(sparse, minilm);

@@ -1,18 +1,18 @@
-import { requestEmbeddings, vectorLiteral, type EmbedPost } from '../embed/embed-client';
+import type { ExtractedSkill } from '@hira/contracts';
 import {
   DENSE_CHUNK_MAX_CHARS,
   MAX_DENSE_CHUNKS_PER_VACANCY,
-  VECTOR_NEIGHBOURS_PER_CHUNK,
 } from '../ingestion.constants';
+import type { EmbedPost } from '../embed/embed-client';
 import type { SqlClient } from '../store/sql-client';
-import { extractSkillsLocally, type DenseChunkHit } from './local-extract-skills';
-import { loadSkillsByVector } from './load-skills-by-vector';
+import { batchDenseSkillHits } from './batch-dense-skill-hits';
+import { extractSkillsLocally } from './local-extract-skills';
 import { loadSkillLexicon } from './load-lexicon';
-import type { ExtractedSkill } from '@hira/contracts';
 import type { PendingSkillVacancy } from './process-skills';
+import type { DenseChunkHit } from './local-extract-skills';
 
 export interface LocalExtractorFactory {
-  prime(): Promise<void>;
+  prime(vacancies: readonly PendingSkillVacancy[]): Promise<void>;
   extract(vacancy: PendingSkillVacancy): Promise<ExtractedSkill[]>;
 }
 
@@ -22,41 +22,24 @@ export function createLocalSkillExtractor(
   embedBaseUrl: string,
   http: EmbedPost,
 ): LocalExtractorFactory {
-  let lexicon: Awaited<ReturnType<typeof loadSkillLexicon>> | null = null;
   const chunkLimits = { maxChars: DENSE_CHUNK_MAX_CHARS, maxChunks: MAX_DENSE_CHUNKS_PER_VACANCY };
+  let lexicon: Awaited<ReturnType<typeof loadSkillLexicon>> = [];
+  let denseByVacancy = new Map<string, DenseChunkHit[]>();
   return {
-    prime: async () => {
+    prime: async (vacancies) => {
       lexicon = await loadSkillLexicon(client);
+      denseByVacancy = await batchDenseSkillHits(
+        client,
+        http,
+        embedBaseUrl,
+        vacancies,
+        chunkLimits,
+      );
     },
     extract: async (vacancy) =>
-      extractSkillsLocally(vacancy, lexicon ?? [], {
+      extractSkillsLocally(vacancy, lexicon, {
         chunkLimits,
-        denseChunks: async (_vacancy, chunks) => denseHits(client, http, embedBaseUrl, chunks),
+        denseChunks: async () => denseByVacancy.get(vacancy.id) ?? [],
       }),
   };
-}
-
-async function denseHits(
-  client: SqlClient,
-  http: EmbedPost,
-  embedBaseUrl: string,
-  chunks: readonly string[],
-): Promise<readonly DenseChunkHit[]> {
-  if (chunks.length === 0 || embedBaseUrl.trim().length === 0) return [];
-  const vectors = await requestEmbeddings(http, embedBaseUrl, [...chunks]);
-  const hits: DenseChunkHit[] = [];
-  for (let index = 0; index < chunks.length; index += 1) {
-    const chunk = chunks[index];
-    const vector = vectors[index];
-    if (chunk === undefined || vector === undefined) continue;
-    hits.push({
-      evidenceSpan: chunk,
-      neighbours: await loadSkillsByVector(
-        client,
-        vectorLiteral(vector),
-        VECTOR_NEIGHBOURS_PER_CHUNK,
-      ),
-    });
-  }
-  return hits;
 }

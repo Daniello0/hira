@@ -1,11 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { type LexiconEntry, matchLexiconInText } from './match-lexicon-in-text';
+import { filterLexiconCandidates, type LexiconEntry, matchLexiconInText } from './match-lexicon-in-text';
 
 const lexicon: LexiconEntry[] = [
   { skillId: 1, surface: 'Python' },
   { skillId: 2, surface: 'Docker' },
   { skillId: 3, surface: '1C' },
 ];
+
+describe('filterLexiconCandidates', () => {
+  it('keeps multi-word labels only when the phrase appears', () => {
+    const lexicon: LexiconEntry[] = [
+      { skillId: 1, surface: 'Python' },
+      { skillId: 2, surface: 'Visual Basic' },
+    ];
+    expect(filterLexiconCandidates('стек Python', lexicon).map((e) => e.surface)).toEqual(['Python']);
+  });
+});
 
 describe('matchLexiconInText', () => {
   it('finds longer skills first and skips overlaps', () => {
