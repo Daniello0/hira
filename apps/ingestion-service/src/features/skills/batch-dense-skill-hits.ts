@@ -34,20 +34,21 @@ export async function batchDenseSkillHits(
       embedBaseUrl,
       batch.map((item) => item.text),
     );
-    for (let index = 0; index < batch.length; index += 1) {
-      const ref = batch[index];
-      const vector = vectors[index];
-      if (ref === undefined || vector === undefined) continue;
-      const neighbours = await loadSkillsByVector(
-        client,
-        vectorLiteral(vector),
-        VECTOR_NEIGHBOURS_PER_CHUNK,
-      );
-      const hit: DenseChunkHit = { evidenceSpan: ref.text, neighbours };
-      const list = byVacancy.get(ref.vacancyId) ?? [];
-      list.push(hit);
-      byVacancy.set(ref.vacancyId, list);
-    }
+    await Promise.all(
+      batch.map(async (ref, index) => {
+        const vector = vectors[index];
+        if (vector === undefined) return;
+        const neighbours = await loadSkillsByVector(
+          client,
+          vectorLiteral(vector),
+          VECTOR_NEIGHBOURS_PER_CHUNK,
+        );
+        const hit: DenseChunkHit = { evidenceSpan: ref.text, neighbours };
+        const list = byVacancy.get(ref.vacancyId) ?? [];
+        list.push(hit);
+        byVacancy.set(ref.vacancyId, list);
+      }),
+    );
   }
   return byVacancy;
 }

@@ -811,6 +811,18 @@
 
 ---
 
+## ADR-059. Операции ingestion: сброс RUNNING, sparse только по TEI_SPARSE_URL
+
+**Статус:** Принято · **Дата:** 2026-11-28
+
+**Контекст.** После рестарта `ingestion-service` в `ingestion_runs` оставались `RUNNING`. Job `EMBED` вызывал `/embed_sparse` на dense TEI (BGE-M3) → 424 и шум в журнале. Локальное извлечение навыков тормозило на полном проходе лексикона.
+
+**Решение.** При старте сервиса все `RUNNING` помечаются `FAILED` с сообщением `stale: worker restarted…`. Sparse-абляция идёт только если задан `TEI_SPARSE_URL` (отдельный TEI с SPLADE), не через `TEI_EMBED_URL`. Лексикон: кэш 15 мин, prefilter кандидатов, dense-чанки батчем на тик; `SKILL_PIPELINE_CONCURRENCY=2`.
+
+**Последствия.** Журнал прогонов снова честный. Обычный compose без sparse TEI не шлёт `/embed_sparse`. Пока TEI прогревается (~2–10 мин CPU), тики могут дать `fetch failed`, затем догоняют.
+
+---
+
 ## ADR-058. Извлечение навыков с корпуса: лексика ESCO + TEI, без bulk LLM
 
 **Статус:** Принято · **Дата:** 2026-11-28 · **Сужает:** ADR-014 (extract-skills для всего корпуса)

@@ -145,6 +145,8 @@ COMPOSE_BAKE=0 docker compose up -d ingestion-service
 
 Импорт ESCO — из `ESCO_HOST_DIR` (по умолчанию `./data/esco`); без CSV импорт пропускается. Статус прогона — `GET /internal/v1/runs/<id>` или логи контейнера.
 
+Рекомендуемый порядок: `postgres redis tei` → дождаться **healthy** у `tei` → `docker compose build ingestion-service` после обновления кода → `ingestion-service`. После рестарта ingestion сиротские `RUNNING` в `ingestion_runs` помечаются `FAILED`.
+
 ### Как тратить меньше LLM
 
 - По умолчанию `SKILL_EXTRACTION_USE_LLM=false`: навыки с корпуса без OpenRouter, нужен `TEI_EMBED_URL`.
