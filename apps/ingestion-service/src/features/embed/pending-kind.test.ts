@@ -18,10 +18,10 @@ describe('pending work', () => {
   });
 
   it('claims 20 skills and 32 embeddings, and caps a skill run at 1000', () => {
-    expect(SKILL_CLAIM_LIMIT).toBe(20);
+    expect(SKILL_CLAIM_LIMIT).toBe(10);
     expect(EMBED_CLAIM_LIMIT).toBe(32);
     expect(SKILL_DEV_CAP).toBe(1000);
-    expect(claimLimit('skills')).toBe(20);
+    expect(claimLimit('skills')).toBe(10);
     expect(claimLimit('embed')).toBe(32);
     expect(claimLimit('skills', 5000)).toBe(1000);
     expect(claimLimit('embed', 100)).toBe(32);

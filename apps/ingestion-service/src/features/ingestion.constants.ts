@@ -90,5 +90,11 @@ export const HTTP_TOO_MANY_REQUESTS = 429;
 export const INGESTION_ENV = {
   skillExtractionEnabled: 'SKILL_EXTRACTION_ENABLED',
   skillExtractionUseLlm: 'SKILL_EXTRACTION_USE_LLM',
+  /** When false (default with local extract), link cascade uses SQL only — no TEI per skill surface. */
+  skillLinkUseTei: 'SKILL_LINK_USE_TEI',
   llmDailyBudget: 'LLM_DAILY_BUDGET',
 } as const;
+
+/** BullMQ lock for one EXTRACT_SKILLS tick (local mode may still run minutes with dense chunks). */
+export const EXTRACT_SKILLS_LOCK_MS = 10 * 60 * 1000;
+export const EXTRACT_SKILLS_STALLED_INTERVAL_MS = 2 * 60 * 1000;

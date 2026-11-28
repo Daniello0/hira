@@ -1,5 +1,5 @@
 /** How many vacancies one skill tick claims. Wiki schedule batch. */
-export const SKILL_CLAIM_LIMIT = 20;
+export const SKILL_CLAIM_LIMIT = 10;
 
 /** How many texts one embed request sends. Wiki schedule batch. */
 export const EMBED_CLAIM_LIMIT = 32;

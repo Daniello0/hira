@@ -10,3 +10,9 @@ export function isSkillExtractionEnabled(env: NodeJS.ProcessEnv): boolean {
 export function isSkillExtractionLlmEnabled(env: NodeJS.ProcessEnv): boolean {
   return readBooleanEnv(env, INGESTION_ENV.skillExtractionUseLlm, false);
 }
+
+/** TEI embed per surface in `loadLinkHits`; default off for local extract, on for LLM path. */
+export function isSkillLinkTeiEnabled(env: NodeJS.ProcessEnv, useLlmExtraction: boolean): boolean {
+  const fallback = useLlmExtraction;
+  return readBooleanEnv(env, INGESTION_ENV.skillLinkUseTei, fallback);
+}

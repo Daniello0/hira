@@ -22,6 +22,8 @@ import {
   LLM_BUDGET_KEY,
   QUEUE_PREFIX,
   SKILL_BATCH_SIZE,
+  EXTRACT_SKILLS_LOCK_MS,
+  EXTRACT_SKILLS_STALLED_INTERVAL_MS,
 } from '../ingestion.constants';
 import { embedAblationVectors } from '../embed/embed-ablation';
 import { requestEmbeddings, type EmbedPost } from '../embed/embed-client';
@@ -48,7 +50,11 @@ import { refreshSkillGraph } from '../skills/refresh-skill-graph';
 import { writeVacancySkills } from '../skills/write-vacancy-skills';
 import { createPgRunStore, type RunFinish } from '../store/pg-run.store';
 import type { SqlClient } from '../store/sql-client';
-import { isSkillExtractionEnabled, isSkillExtractionLlmEnabled } from './skill-flags';
+import {
+  isSkillExtractionEnabled,
+  isSkillExtractionLlmEnabled,
+  isSkillLinkTeiEnabled,
+} from './skill-flags';
 import { createLocalSkillExtractor } from '../skills/create-local-extractor';
 import {
   seedPipelineJobs,
@@ -82,6 +88,7 @@ export function startSkillWorkers(
       workerConnections[index] as Redis,
       (job) => runQueued(pool, job, logger, budget).then((result) => result),
       name === GRAPH_QUEUE ? 1 : SKILL_PIPELINE_CONCURRENCY,
+      name === EXTRACT_SKILLS_QUEUE,
     );
     wireContinuousRequeue(worker as Worker<PipelineJob, unknown, string>, queues[index] as PipelineQueue);
     return worker;
@@ -126,11 +133,18 @@ function workerOf(
   connection: Redis,
   handler: (job: SkillIndexJob) => Promise<RunFinish | void>,
   concurrency: number,
+  longRunning = false,
 ): Worker<SkillIndexJob> {
   return new Worker(name, (job) => handler(job.data), {
     connection,
     prefix: QUEUE_PREFIX,
     concurrency,
+    ...(longRunning
+      ? {
+          lockDuration: EXTRACT_SKILLS_LOCK_MS,
+          stalledInterval: EXTRACT_SKILLS_STALLED_INTERVAL_MS,
+        }
+      : {}),
   });
 }
 
@@ -246,6 +260,7 @@ async function extractClaimed(
   const localExtractor = useLlm
     ? null
     : createLocalSkillExtractor(client, env[ENV.teiEmbedUrl]?.trim() ?? '', liveEmbed());
+  const linkWithTei = isSkillLinkTeiEnabled(env, useLlm);
   return processSkillVacancies({
     claim: async () => {
       const rows = await listPendingSkills(client, source, SKILL_CLAIM_LIMIT);
@@ -257,7 +272,7 @@ async function extractClaimed(
       llmExtractor !== null
         ? llmExtractor.extract(vacancy)
         : localExtractor!.extract(vacancy),
-    hits: (surface) => linkHits(client, env, surface),
+    hits: (surface) => linkHits(client, env, surface, linkWithTei),
     ensureSkill: (surface, skill) => ensureReviewSkill(client, surface, skill),
     write: (vacancyId, skills) => writeVacancySkills(client, vacancyId, skills, now),
     markFailed: (vacancy) => recordSkillFailure(client, vacancy.id),
@@ -337,9 +352,15 @@ async function importConfiguredEsco(client: SqlClient, env: NodeJS.ProcessEnv): 
   await importEscoClassification(client, dump);
 }
 
-async function linkHits(client: SqlClient, env: NodeJS.ProcessEnv, surface: string) {
+async function linkHits(
+  client: SqlClient,
+  env: NodeJS.ProcessEnv,
+  surface: string,
+  useTei: boolean,
+) {
   const baseUrl = env[ENV.teiEmbedUrl]?.trim() ?? '';
-  const vector = baseUrl.length === 0 ? null : await surfaceVector(liveEmbed(), baseUrl, surface);
+  const vector =
+    useTei && baseUrl.length > 0 ? await surfaceVector(liveEmbed(), baseUrl, surface) : null;
   return loadLinkHits(client, surface, vector);
 }
 
