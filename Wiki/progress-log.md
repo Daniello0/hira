@@ -25,7 +25,7 @@
 | 13 | **Frontend: чат, стриминг, вызов** | Next.js, dark EN UI, SSE, vacancy cards, match explanation, экран Call, spinner «Searching…» | **90** |
 | 14 | **Frontend: профиль, библиотека, избранное, billing** | Profile, library, favorites, memory, mock `/billing` | **90** |
 | 15 | **Ingestion: источники 4–6** | praca.by, LinkedIn, Indeed; `is_foreign_remote` + filter | **60** |
-| 16 | **Экспериментальная оценка** | 30 queries (+16 из 2026), qrels, абляции, latency **фиксируется честно** (не SLA). Обвязка и запросы есть, `qrels.json` пуст, прогон по корпусу не делался | **35** |
+| 16 | **Экспериментальная оценка** | 30 запросов (набор Hira), qrels, абляции, latency **фиксируется честно** (не SLA). Обвязка и запросы есть, `qrels.json` пуст, прогон по корпусу не делался | **35** |
 | 17 | **Интеграция и подготовка к защите** | Vitest ≥70%, `docker compose up`, runbook, smoke E2E. Runbook в README; экраны и один ход LLM проверены 2026-11-21. Покрытие процентом в этот день не пересчитывалось. Поиск по корпусу ждёт TEI | **40** |
 
 ---
@@ -78,7 +78,7 @@
 **Этапы 15–17, код (2026-10-24, ветка `plan/finish-logic`, [план](../docs/stage-15-17-plan.md)).** Дописана логика без прогонов сбора и оценки:
 
 - **Источники 4–6.** Реестр коннекторов вместо ветвлений. praca.by включён (обход `/rabota-minsk/?page=N`, разбор проверен на сохранённых страницах). LinkedIn и Indeed включены (ADR-055): `robots.txt` их не останавливает, суточные лимиты остаются. Normalize определяет язык, ставит `is_foreign_remote`, разбирает ставки фриланса. Пагинация до `INGEST_LIMIT`.
-- **Экономия LLM** ([ADR-041](10-decision-log.md)). 429 не повторяется; квота проверяется до `understand`; память извлекается только после ответа с поиском; навыки — пачкой по 5 под `LLM_DAILY_BUDGET`; выключатель `SKILL_EXTRACTION_ENABLED`.
+- **Экономия LLM** ([ADR-041](10-decision-log.md), [ADR-058](10-decision-log.md)). Корпусные навыки — лексика + TEI (`SKILL_EXTRACTION_USE_LLM=false`); диалог и резюме — OpenRouter. Выключатель очереди — `SKILL_EXTRACTION_ENABLED`.
 - **Поиск.** Фильтр зарубежной удалёнки, релаксация мягких условий, персонализация по профилю, `similar` и `skill-gap`.
 - **core-api.** `GET /vacancies/{id}`, `/similar`, `/skill-gap`, `POST /feedback`, `GET /locations`, `GET /admin/ingestion/runs`, Swagger, акт `DRAFT_DOCUMENT` с событием `document-draft`. Миграция `Stage15FeedbackAndSkillFailures1766000000000`.
 - **web.** Обновление токена во всех запросах, догрузка и восстановление чатов, Markdown, переключатели памяти и зарубежной удалёнки (звонок шлёт то же значение), отзывы, карточка вакансии со skill-gap и похожими, черновик файла от Hira, выбор городов, починка вызова.

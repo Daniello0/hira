@@ -18,7 +18,7 @@ Language of the note: Russian, same register as 2026. Identifiers stay in Englis
 
 | Gap | Where | Why the note needs it |
 |---|---|---|
-| Experimental evaluation is at 0% | progress stage 16, `Wiki/08-evaluation.md` | Chapter 4 and the abstract numbers. 2026’s weak spot was 16 binary hit@k queries run by hand. |
+| Experimental evaluation is at 0% | progress stage 16, `Wiki/08-evaluation.md` | Chapter 4 and the abstract numbers: 30 queries, qrels, ablation table, latency. |
 | Integration and defense prep at ~20% | progress stage 17 | Functional scenarios with screenshots, coverage claim, a compose runbook. |
 | Corpus is a 5-vacancy snapshot per source, not ≥10 000 | progress notes on ingestion | Quality numbers on five cards are not a result. Target in Wiki: ≥10 000, aim 15 000. |
 | Skill graph and embeddings at ~85% | stage 8 | Full ESCO CSVs are not in the repo (`ESCO_DIR`). Overnight embed of the real corpus has not been done for the note. |
@@ -65,14 +65,14 @@ Also open library, call, billing (mock), and settings. Save screenshots and a on
 
 - Ingest all six sources: rabota.by, GSZ, Habr Career, praca.by, LinkedIn, Indeed (ADR-055). The note states that robots.txt does not stop the last two.
 - Load ESCO into `ESCO_DIR`, run skill extraction and the nightly PMI/IDF job.
-- Embed with BGE-M3 overnight. Build the MiniLM-384 index once for the 2026 baseline rows.
+- Embed with BGE-M3 overnight. Build the MiniLM-384 index once for ablation rows 0 and 2 (weak in-Hira dense-only baseline).
 - Freeze a database dump. Every ablation runs on that dump.
 
 ### 1.4 Benchmark (author in the loop)
 
 From `Wiki/08-evaluation.md`:
 
-- 30 queries in `benchmark/queries.json`: 8 factual, 6 synonym, 6 multi-factor, 5 descriptive, 5 career. The 16 queries from 2026 are a subset, so hit@1 and hit@5 stay comparable.
+- 30 queries in `benchmark/queries.json`: 8 factual, 6 synonym, 6 multi-factor, 5 descriptive, 5 career. The set is Hira-specific; no comparison to last year’s thesis and no citation of it in the note.
 - A script pools top-8 from each ablation config. The author labels pairs 0–3, blind to which config retrieved the vacancy, order randomized. About 900 pairs, about five hours, no LLM labels.
 - Optional: a second person on ~100 pairs for Cohen’s κ. Not a blocker.
 - `npm run eval` (or the command that exists when this gate is built) writes `benchmark/results/<timestamp>.json` and a Markdown table.
@@ -83,7 +83,7 @@ Ablation rows to fill, same numbering as Wiki 08:
 
 | # | Configuration |
 |---|---|
-| 0 | 2026 baseline: MiniLM-384, dense only, domain boost, no rerank |
+| 0 | MiniLM-384, dense only, domain boost, no rerank (internal ablation baseline) |
 | 1a | BM25 only |
 | 1b | sparse BGE-M3 only |
 | 1c | BM25 + sparse BGE-M3 |
@@ -117,7 +117,7 @@ Mirror 2026, shifted to Hira. Titles below are working titles for the outline ag
 | Abbreviations | Only terms that appear more than once. |
 | Introduction | Problem, relevance for Belarus, object, subject, goal, tasks tied to chapters, methods, novelty, practical use, structure. About the length of the 2026 introduction. |
 | Chapter 1 | Theory: dialog search, embeddings, hybrid retrieval, RAG, skill graphs, metrics (nDCG, Recall, MRR). End with chapter conclusions. |
-| Chapter 2 | Job-search domain, comparison with portals and with the 2026 bot, requirements, stack and architecture choice. |
+| Chapter 2 | Job-search domain, comparison with portals and similar products, requirements, stack and architecture. No comparison to last year’s prototype. |
 | Chapter 3 | Implementation: services, data model, ingestion, retrieval (BM25, dense, graph, RRF, reranker), orchestration, memory, library, call, web UI. Only what the code does. |
 | Chapter 4 | Experiment: benchmark, functional scenarios with figures, ablation table, latency, errors and degradation, request-flow figure. |
 | Chapter 5 | Further work: GPU latency, notifications, employer cabinet, and the diploma items (MCP, auto-apply) named as future, not as done. |
@@ -141,7 +141,7 @@ They produce an outline, not prose.
 
 | Agent | Job | Writes |
 |---|---|---|
-| A1 Structure | Read the 2026 contents, the GrSU order, and Wiki scope. Propose the final heading tree, target length per section, and which 2026 section maps to which new section. Flag anything in scope that has no heading. | `Записка/draft/outline.md` |
+| A1 Structure | Read the GrSU order and Wiki scope. Optionally use last year’s PDF only for length and formatting. Propose the Hira heading tree and target section lengths. Flag anything in scope that has no heading. | `Записка/draft/outline.md` |
 | A2 Code | Read the monorepo against the outline. For every section, list the files, endpoints, and Wiki ADRs that section may cite, and the claims that the code does not support (mock billing, no production deploy, LinkedIn and Indeed collected despite robots.txt). | `Записка/draft/code-notes.md` |
 | A3 Experiment | Read `benchmark/results/` and `Wiki/08-evaluation.md`. List the tables, figures, and sentences chapter 4 must contain, with the numbers copied from the result files. If a number is missing, write “missing”, do not estimate. | `Записка/draft/experiment-notes.md` |
 

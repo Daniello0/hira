@@ -5,7 +5,6 @@ export interface BenchmarkQuery {
   id: string;
   text: string;
   category: QueryCategory;
-  from2026: boolean;
 }
 
 const EXPECTED = {
@@ -35,16 +34,14 @@ function readQuery(value: unknown): BenchmarkQuery {
   if (!isRecord(value) || typeof value.id !== 'string' || typeof value.text !== 'string') {
     throw new Error('a query is missing id or text');
   }
-  if (!isCategory(value.category) || typeof value.from2026 !== 'boolean') {
+  if (!isCategory(value.category)) {
     throw new Error(`query ${value.id} has a bad category`);
   }
-  return { id: value.id, text: value.text, category: value.category, from2026: value.from2026 };
+  return { id: value.id, text: value.text, category: value.category };
 }
 
 function assertMix(queries: readonly BenchmarkQuery[]): void {
   if (queries.length !== 30) throw new Error(`expected 30 queries, found ${queries.length}`);
-  const from2026 = queries.filter((query) => query.from2026).length;
-  if (from2026 !== 16) throw new Error(`expected 16 queries from 2026, found ${from2026}`);
   for (const category of Object.values(QueryCategory)) {
     const count = queries.filter((query) => query.category === category).length;
     if (count !== EXPECTED[category]) throw new Error(`${category} expected ${EXPECTED[category]}, found ${count}`);
