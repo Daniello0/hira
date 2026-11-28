@@ -31,6 +31,7 @@ describe('extractSkillsLocally', () => {
     expect(skills.find((item) => item.surface === 'Python')).toMatchObject({
       skillType: SkillType.Hard,
       importance: SkillImportance.Required,
+      canonicalSkillId: 1,
     });
   });
 
@@ -45,7 +46,12 @@ describe('extractSkillsLocally', () => {
       ],
     });
     expect(skills).toEqual([
-      expect.objectContaining({ surface: 'SQL', weight: 0.75, evidenceSpan: 'работа с данными' }),
+      expect.objectContaining({
+        surface: 'SQL',
+        weight: 0.75,
+        evidenceSpan: 'работа с данными',
+        canonicalSkillId: 9,
+      }),
     ]);
   });
 });

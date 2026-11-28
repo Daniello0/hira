@@ -173,7 +173,7 @@ interface VacancyConnector {
 | `RECONCILE` | непрерывно (источники 1–4) | лимит ×5 от `INGEST_LIMIT` |
 | `EXTRACT_SKILLS` | непрерывно, до **2** источников параллельно (`SKILL_PIPELINE_CONCURRENCY`) | лексика + dense-батч TEI; привязка без TEI/поверхность (ADR-060); LLM при `SKILL_EXTRACTION_USE_LLM=true` |
 | `EMBED` | непрерывно, до **2** источников параллельно | dense `/embed` к `TEI_EMBED_URL`; sparse — только если задан `TEI_SPARSE_URL` (ADR-059) |
-| `GRAPH` | непрерывно, один воркер | ESCO из `ESCO_DIR`, пересчёт графа |
+| `GRAPH` | непрерывно, один воркер | ESCO + PMI; **пауза**, пока pending навыков ≥ 500 (ADR-061) |
 
 Инкрементальный сбор LinkedIn/Indeed ограничен **суточным лимитом HTTP** и паузой коннектора, а не расписанием. Все задачи идемпотентны и переживают перезапуск: состояние в БД, а не в памяти процесса.
 

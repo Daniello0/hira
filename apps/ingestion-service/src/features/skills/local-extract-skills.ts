@@ -4,6 +4,7 @@ import { type LexiconEntry, matchLexiconInText } from './match-lexicon-in-text';
 import { surfacesFromSkillsText } from './parse-skills-text';
 import type { PendingSkillVacancy } from './process-skills';
 import { splitVacancyChunks, type ChunkLimits } from './split-vacancy-chunks';
+import type { PrelinkedSkill } from './prelinked-skill';
 
 export interface DenseNeighbour {
   skillId: number;
@@ -35,9 +36,10 @@ export async function extractSkillsLocally(
   deps: LocalExtractDeps,
 ): Promise<ExtractedSkill[]> {
   const corpus = `${vacancy.title}\n${vacancy.description}`;
-  const merged = new Map<string, ExtractedSkill>();
+  const bySurface = lexiconIdsBySurface(lexicon);
+  const merged = new Map<string, PrelinkedSkill>();
   for (const surface of surfacesFromSkillsText(vacancy.skillsText)) {
-    put(merged, structuredSkill(surface));
+    put(merged, structuredSkill(surface, bySurface));
   }
   for (const hit of matchLexiconInText(corpus, lexicon)) {
     const start = corpus.toLowerCase().indexOf(hit.evidenceSpan.toLowerCase());
@@ -48,6 +50,7 @@ export async function extractSkillsLocally(
         hit.evidenceSpan,
         guessImportanceNear(corpus, Math.max(start, 0), hit.evidenceSpan.length),
         LEXICON_WEIGHT,
+        hit.skillId,
       ),
     );
   }
@@ -56,21 +59,38 @@ export async function extractSkillsLocally(
     for (const neighbour of chunkHit.neighbours) {
       put(
         merged,
-        denseSkill(neighbour.canonicalName, chunkHit.evidenceSpan, neighbour.cosine),
+        denseSkill(neighbour.canonicalName, chunkHit.evidenceSpan, neighbour.cosine, neighbour.skillId),
       );
     }
   }
   return [...merged.values()];
 }
 
-function put(merged: Map<string, ExtractedSkill>, skill: ExtractedSkill): void {
+function put(merged: Map<string, PrelinkedSkill>, skill: PrelinkedSkill): void {
   const key = skill.surface.trim().toLowerCase();
   const existing = merged.get(key);
-  if (existing === undefined || skill.weight > existing.weight) merged.set(key, skill);
+  if (existing === undefined || skill.weight > existing.weight) {
+    merged.set(key, skill);
+    return;
+  }
+  if (
+    skill.weight === existing.weight &&
+    skill.canonicalSkillId !== undefined &&
+    existing.canonicalSkillId === undefined
+  ) {
+    merged.set(key, { ...existing, canonicalSkillId: skill.canonicalSkillId });
+  }
 }
 
-function structuredSkill(surface: string): ExtractedSkill {
-  return baseSkill(surface, surface, SkillImportance.Preferred, STRUCTURED_WEIGHT);
+function lexiconIdsBySurface(lexicon: readonly LexiconEntry[]): Map<string, number> {
+  const map = new Map<string, number>();
+  for (const entry of lexicon) map.set(entry.surface.trim().toLowerCase(), entry.skillId);
+  return map;
+}
+
+function structuredSkill(surface: string, bySurface: Map<string, number>): PrelinkedSkill {
+  const id = bySurface.get(surface.trim().toLowerCase());
+  return withId(baseSkill(surface, surface, SkillImportance.Preferred, STRUCTURED_WEIGHT), id);
 }
 
 function lexiconSkill(
@@ -78,14 +98,22 @@ function lexiconSkill(
   evidenceSpan: string,
   importance: SkillImportance,
   weight: number,
-): ExtractedSkill {
+  skillId: number,
+): PrelinkedSkill {
   const scaled = importance === SkillImportance.Required ? Math.min(1, weight + 0.08) : weight;
-  return { ...baseSkill(surface, evidenceSpan, importance, scaled), importance };
+  return {
+    ...withId(baseSkill(surface, evidenceSpan, importance, scaled), skillId),
+    importance,
+  };
 }
 
-function denseSkill(surface: string, evidenceSpan: string, cosine: number): ExtractedSkill {
+function denseSkill(surface: string, evidenceSpan: string, cosine: number, skillId: number): PrelinkedSkill {
   const weight = Math.min(DENSE_WEIGHT, cosine);
-  return baseSkill(surface, evidenceSpan, SkillImportance.Preferred, weight);
+  return withId(baseSkill(surface, evidenceSpan, SkillImportance.Preferred, weight), skillId);
+}
+
+function withId(skill: ExtractedSkill, skillId: number | undefined): PrelinkedSkill {
+  return skillId === undefined ? skill : { ...skill, canonicalSkillId: skillId };
 }
 
 function baseSkill(

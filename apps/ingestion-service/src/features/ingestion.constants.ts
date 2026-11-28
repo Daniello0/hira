@@ -92,6 +92,8 @@ export const INGESTION_ENV = {
   skillExtractionUseLlm: 'SKILL_EXTRACTION_USE_LLM',
   /** When false (default with local extract), link cascade uses SQL only — no TEI per skill surface. */
   skillLinkUseTei: 'SKILL_LINK_USE_TEI',
+  pauseGraphDuringSkillBackfill: 'PAUSE_GRAPH_DURING_SKILL_BACKFILL',
+  skillBackfillGraphPauseMin: 'SKILL_BACKFILL_GRAPH_PAUSE_MIN',
   llmDailyBudget: 'LLM_DAILY_BUDGET',
 } as const;
 

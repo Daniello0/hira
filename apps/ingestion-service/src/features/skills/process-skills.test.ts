@@ -29,6 +29,25 @@ function skill(patch: Partial<ExtractedSkill> = {}): ExtractedSkill {
 }
 
 describe('processSkillVacancies', () => {
+  it('skips hits when canonicalSkillId is preset', async () => {
+    let hitCalls = 0;
+    const result = await processSkillVacancies(
+      deps({
+        claim: async () => [vacancy('v1')],
+        extract: async () => [skill({ canonicalSkillId: 7 } as ExtractedSkill)],
+        hits: async () => {
+          hitCalls += 1;
+          return [];
+        },
+        write: async (_id, skills) => {
+          expect(skills[0]?.skillId).toBe(7);
+        },
+      }),
+    );
+    expect(hitCalls).toBe(0);
+    expect(result.updated).toBe(1);
+  });
+
   it('links an exact skill and drops a quote that is not in the description', async () => {
     const written: Array<{ id: string; evidence: string | null }> = [];
     const ensured: string[] = [];

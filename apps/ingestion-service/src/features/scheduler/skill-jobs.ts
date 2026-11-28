@@ -56,6 +56,7 @@ import {
   isSkillLinkTeiEnabled,
 } from './skill-flags';
 import { createLocalSkillExtractor } from '../skills/create-local-extractor';
+import { shouldPauseGraphForSkillBackfill } from '../skills/skill-backfill-gate';
 import {
   seedPipelineJobs,
   wireContinuousRequeue,
@@ -187,9 +188,13 @@ async function runQueued(
 
 async function runGraphQueued(pool: Pool): Promise<RunFinish> {
   const now = new Date();
+  const env = process.env;
   const client = await pool.connect();
   try {
-    await runGraphRefresh(client, process.env);
+    if (await shouldPauseGraphForSkillBackfill(client, env)) {
+      return notice('skill backfill in progress; graph refresh paused', now);
+    }
+    await runGraphRefresh(client, env);
     return finish(1, 0, [], now);
   } catch (error) {
     return failed(errorText(error), now);
