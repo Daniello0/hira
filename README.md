@@ -103,6 +103,7 @@ docker compose exec ingestion-service node -e "fetch('http://127.0.0.1:4003/inte
 |---|---|---|
 | `SKILL_EXTRACTION_ENABLED` | `true` | Запускает очередь `EXTRACT_SKILLS` |
 | `SKILL_EXTRACTION_USE_LLM` | `false` | `true` — пачки по 5 вакансий в `llm-service`; `false` — лексика ESCO + TEI (BGE-M3) |
+| `SKILL_LINK_USE_TEI` | `false` при local extract | TEI на каждую поверхность в каскаде привязки; см. ADR-060 |
 | `TEI_SPARSE_URL` | _(пусто)_ | Отдельный TEI с `/embed_sparse`; без него sparse-абляция не вызывается |
 | `LLM_DAILY_BUDGET` | `200` | Только при `SKILL_EXTRACTION_USE_LLM=true`: вызовов в сутки (UTC), счётчик в Redis |
 | `SOURCE_RABOTA_BY_ENABLED`, `SOURCE_GSZ_ENABLED`, `SOURCE_HABR_CAREER_ENABLED`, `SOURCE_PRACA_BY_ENABLED` | `true` | Источники 1–4 |
@@ -150,7 +151,7 @@ COMPOSE_BAKE=0 docker compose up -d ingestion-service
 
 ### Как тратить меньше LLM
 
-- По умолчанию `SKILL_EXTRACTION_USE_LLM=false`: навыки с корпуса без OpenRouter, нужен `TEI_EMBED_URL`.
+- По умолчанию `SKILL_EXTRACTION_USE_LLM=false`: навыки с корпуса без OpenRouter, нужен `TEI_EMBED_URL` (dense-чанки; привязка имён — SQL, без TEI на каждое имя).
 - `SKILL_EXTRACTION_ENABLED=false` — навыки не извлекаются вовсе; эмбеддинги и поиск работают (эмбеддинг не ждёт навыков).
 - `SKILL_EXTRACTION_USE_LLM=true` + `LLM_DAILY_BUDGET=20` — потолок вызовов в сутки; на исчерпании тик останавливается до завтра.
 - Ответ `429` от llm-service останавливает текущий тик; цепочка продолжается после короткой паузы. Вакансия, на которой модель трижды ошиблась, больше не берётся.

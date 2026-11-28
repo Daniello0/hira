@@ -78,7 +78,7 @@
 **Этапы 15–17, код (2026-10-24, ветка `plan/finish-logic`, [план](../docs/stage-15-17-plan.md)).** Дописана логика без прогонов сбора и оценки:
 
 - **Источники 4–6.** Реестр коннекторов вместо ветвлений. praca.by включён (обход `/rabota-minsk/?page=N`, разбор проверен на сохранённых страницах). LinkedIn и Indeed включены (ADR-055): `robots.txt` их не останавливает, суточные лимиты остаются. Normalize определяет язык, ставит `is_foreign_remote`, разбирает ставки фриланса. Пагинация до `INGEST_LIMIT`.
-- **Экономия LLM** ([ADR-041](10-decision-log.md), [ADR-058](10-decision-log.md)). Корпусные навыки — лексика + TEI (`SKILL_EXTRACTION_USE_LLM=false`); диалог и резюме — OpenRouter. Выключатель очереди — `SKILL_EXTRACTION_ENABLED`.
+- **Экономия LLM** ([ADR-041](10-decision-log.md), [ADR-058](10-decision-log.md), [ADR-060](10-decision-log.md)). Корпусные навыки — лексика + dense TEI; привязка без N× embed на имя. Диалог и резюме — OpenRouter. Выключатель очереди — `SKILL_EXTRACTION_ENABLED`.
 - **Поиск.** Фильтр зарубежной удалёнки, релаксация мягких условий, персонализация по профилю, `similar` и `skill-gap`.
 - **core-api.** `GET /vacancies/{id}`, `/similar`, `/skill-gap`, `POST /feedback`, `GET /locations`, `GET /admin/ingestion/runs`, Swagger, акт `DRAFT_DOCUMENT` с событием `document-draft`. Миграция `Stage15FeedbackAndSkillFailures1766000000000`.
 - **web.** Обновление токена во всех запросах, догрузка и восстановление чатов, Markdown, переключатели памяти и зарубежной удалёнки (звонок шлёт то же значение), отзывы, карточка вакансии со skill-gap и похожими, черновик файла от Hira, выбор городов, починка вызова.
