@@ -44,5 +44,8 @@ out/
 # Official ESCO dump. It is mounted into ingestion, not stored in git (ADR-038).
 data/esco/
 
+# Benchmark DB snapshots (large; metadata in Записка/evidence/).
+benchmark/snapshots/*.dump
+
 # Voice model and runtime, copied at build time
 apps/web/public/vad/
