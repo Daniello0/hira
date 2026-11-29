@@ -817,7 +817,7 @@
 
 **Контекст.** Абляции 1b/1c пишут `sparse_embedding` через `POST …/embed_sparse`. На `tei` с BGE-M3 и pooling `cls` TEI отвечает **424**: *Model is not an embedding model with SPLADE pooling*. Режим `--pooling m3_sparse` для lexical weights BGE-M3 в образе **cpu-1.9.4** ещё нет (доступны только cls/mean/splade/last-token).
 
-**Решение.** Пока `TEI_SPARSE_URL` в compose **пуст** по умолчанию; ingestion не дергает sparse. **MiniLM** — `tei-minilm` + `TEI_MINILM_URL`. Sparse-колонку заполняем позже: обновление TEI с `m3_sparse`, отдельный батч через FlagEmbedding, или исключение строк 1b/1c в записке.
+**Решение.** Пока `TEI_SPARSE_URL` в compose **пуст** по умолчанию; ingestion не дергает sparse. **MiniLM** — `tei-minilm` + `TEI_MINILM_URL`. **Sparse offline:** `benchmark/scripts/embed_sparse_bgem3.py` (FlagEmbedding BGE-M3 `lexical_weights` → `sparse_embedding` jsonb).
 
 **Последствия.** Конфиги **1a, 3–8** и MiniLM (**0, 2**) не блокируются. Строки **1b, 1c** — после появления рабочего sparse endpoint.
 

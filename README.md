@@ -123,7 +123,12 @@ docker compose exec ingestion-service node -e "fetch('http://127.0.0.1:4003/inte
 export INTERNAL_API_TOKEN=...   # то же значение, что в .env; скрипт .env сам не читает
 npm run eval -- --config 1a
 npm run eval --               # все 11 конфигураций
+npm run eval:pool             # qrels-pool.json — 100 пар для ручной разметки
 ```
+
+Инструкция разметки и сравнения конфигов: [benchmark/LABELING.md](benchmark/LABELING.md).
+
+Sparse offline (если TEI не отдаёт BGE-M3 lexical weights): `benchmark/scripts/embed_sparse_bgem3.py` + `requirements-sparse.txt`.
 
 Строки `0`, `2` (MiniLM) и `1b`, `1c` (разреженный BGE-M3) требуют колонок из миграции `AblationVectors` и заполненных векторов. MiniLM поднимается отдельно, чтобы не делить память с BGE-M3:
 

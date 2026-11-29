@@ -1,0 +1,608 @@
+{
+  "version": 1,
+  "targetJudgments": 100,
+  "poolTopK": 8,
+  "note": "Label grades in benchmark/qrels.json; see benchmark/LABELING.md",
+  "pairs": [
+    {
+      "order": 1,
+      "queryId": "q01",
+      "vacancyId": "e5c24b0c-0fd2-41ae-ba2c-ce6aa7ed2bb9",
+      "queryText": "Студент без опыта, ПВЗ Wildberries или Ozon, на месте работодателя"
+    },
+    {
+      "order": 2,
+      "queryId": "q02",
+      "vacancyId": "5309e92a-500e-4bb6-ab7f-e19893fbdb08",
+      "queryText": "Стажировка или junior в интернет-маркетинге, digital"
+    },
+    {
+      "order": 3,
+      "queryId": "q03",
+      "vacancyId": "0bf16f86-e3f9-4dae-8724-1c3533ffe9c2",
+      "queryText": "Бариста или работа в кофейне, без опыта"
+    },
+    {
+      "order": 4,
+      "queryId": "q04",
+      "vacancyId": "c5dcade1-3434-4374-afce-dca85cf6af6a",
+      "queryText": "Кладовщик 2 на 2, вечерние или ночные смены, на месте работодателя"
+    },
+    {
+      "order": 5,
+      "queryId": "q05",
+      "vacancyId": "b0a92b9c-1b94-49ce-810f-ab3227d5b58d",
+      "queryText": "Комплектовщик или сортировщик на складе, ночные смены"
+    },
+    {
+      "order": 6,
+      "queryId": "q06",
+      "vacancyId": "a362e054-8bc1-4ac4-affd-42565827660a",
+      "queryText": "Логист, экспедитор или менеджер по логистике, график 5 на 2"
+    },
+    {
+      "order": 7,
+      "queryId": "q07",
+      "vacancyId": "0bd2ccc3-7880-4073-8f8d-75b3f4612477",
+      "queryText": "Подработка продавцом в магазине, частичная занятость"
+    },
+    {
+      "order": 8,
+      "queryId": "q08",
+      "vacancyId": "a77cc925-63bc-4b34-8008-c5661721b859",
+      "queryText": "Удалённая работа support или help desk specialist"
+    },
+    {
+      "order": 9,
+      "queryId": "q09",
+      "vacancyId": "3b271a17-90f3-439a-9e34-947495784f54",
+      "queryText": "Программист 1C, удалённо, полная занятость"
+    },
+    {
+      "order": 10,
+      "queryId": "q10",
+      "vacancyId": "56039b57-e524-43c6-8de8-af5389c6ef2b",
+      "queryText": "Официант или повар без опыта, сменный график"
+    },
+    {
+      "order": 11,
+      "queryId": "q11",
+      "vacancyId": "e8c75a3a-ebf7-40be-b4dc-1415331adabf",
+      "queryText": "Водитель категории В, разъездной формат и доставка"
+    },
+    {
+      "order": 12,
+      "queryId": "q12",
+      "vacancyId": "a816c771-c573-490d-877a-9f9f82c05750",
+      "queryText": "Стартовая роль в подборе персонала, IT-сфера, стажировка или junior"
+    },
+    {
+      "order": 13,
+      "queryId": "q13",
+      "vacancyId": "777077af-8eec-4274-a987-ecbffa728710",
+      "queryText": "Удалённый ассистент интернет-маркетолога, контент и аналитика"
+    },
+    {
+      "order": 14,
+      "queryId": "q14",
+      "vacancyId": "8ba4caed-ed9f-4265-81ef-ea3762ab0e82",
+      "queryText": "Мерчендайзер или торговый представитель, разъездной характер"
+    },
+    {
+      "order": 15,
+      "queryId": "q15",
+      "vacancyId": "76715261-389d-41d8-b229-3ce4c6d89658",
+      "queryText": "Кондитер или помощник кондитера, сменный график, десерты"
+    },
+    {
+      "order": 16,
+      "queryId": "q16",
+      "vacancyId": "0b3d8906-bf3f-4eb5-9194-dbef0557cd68",
+      "queryText": "ПВЗ Ozon или Wildberries, выдача посылок, приём заказов"
+    },
+    {
+      "order": 17,
+      "queryId": "q17",
+      "vacancyId": "9d9a4ef7-ed64-4b34-b616-b8eefd7372d2",
+      "queryText": "Нужна работа с к8с и докером"
+    },
+    {
+      "order": 18,
+      "queryId": "q18",
+      "vacancyId": "1b567151-ad1f-4998-812b-cd0f4cb7a3ef",
+      "queryText": "Ищу позицию: постгрес и тайпскрипт"
+    },
+    {
+      "order": 19,
+      "queryId": "q19",
+      "vacancyId": "d1b4d668-c15f-45da-9d86-7bcc493c75cf",
+      "queryText": "Хочу в js и реакт, можно удалённо"
+    },
+    {
+      "order": 20,
+      "queryId": "q20",
+      "vacancyId": "f795c44b-65d4-4836-a7df-2215363c8c91",
+      "queryText": "Работа с питоном и джанго"
+    },
+    {
+      "order": 21,
+      "queryId": "q21",
+      "vacancyId": "d432aec4-9225-4513-99d0-2b9c75d60ad8",
+      "queryText": "Хочу работать с данными, но чтобы это было связано с медициной"
+    },
+    {
+      "order": 22,
+      "queryId": "q22",
+      "vacancyId": "3b4f4aaa-278e-40c9-8c62-f0df749a6cf4",
+      "queryText": "Нравится помогать людям и разбираться в технике, без названия должности"
+    },
+    {
+      "order": 23,
+      "queryId": "q23",
+      "vacancyId": "32d1d0c2-7620-4182-a95e-ee35adeda0b0",
+      "queryText": "Хочу что-то спокойное с цифрами и таблицами, можно из дома"
+    },
+    {
+      "order": 24,
+      "queryId": "q24",
+      "vacancyId": "898c0fdb-e46d-4034-ad3a-3df1d94328af",
+      "queryText": "Интересно собирать компьютеры и объяснять это другим"
+    },
+    {
+      "order": 25,
+      "queryId": "q25",
+      "vacancyId": "21e9de08-a481-4b8f-9d44-54371826903a",
+      "queryText": "Хочу быть рядом с едой, но не стоять у плиты весь день"
+    },
+    {
+      "order": 26,
+      "queryId": "q26",
+      "vacancyId": "ba006236-0a5d-41ab-8f2c-87e3145993cb",
+      "queryText": "Куда можно вырасти с позиции тестировщика-джуна"
+    },
+    {
+      "order": 27,
+      "queryId": "q27",
+      "vacancyId": "7081d6a3-860c-4b95-a2ad-cf7d3d9cdfec",
+      "queryText": "Какие вакансии близки к поддержке пользователей, но требуют на один навык больше"
+    },
+    {
+      "order": 28,
+      "queryId": "q28",
+      "vacancyId": "8efa8bd5-c70b-4f98-915f-d588eba497bc",
+      "queryText": "После стажировки в маркетинге куда логично идти дальше"
+    },
+    {
+      "order": 29,
+      "queryId": "q29",
+      "vacancyId": "09b3c620-fa01-499b-b8ba-617d1b9fdd74",
+      "queryText": "Что учить, если сейчас я бариста и хочу в офис"
+    },
+    {
+      "order": 30,
+      "queryId": "q30",
+      "vacancyId": "f3402941-ede6-41e3-98e4-6492a248d462",
+      "queryText": "Куда расти джуну на Python в Минске"
+    },
+    {
+      "order": 31,
+      "queryId": "q01",
+      "vacancyId": "e037ce35-9839-4321-9ba9-9532b8187f6d",
+      "queryText": "Студент без опыта, ПВЗ Wildberries или Ozon, на месте работодателя"
+    },
+    {
+      "order": 32,
+      "queryId": "q02",
+      "vacancyId": "c7997af9-b9b3-402e-916c-6cf2a9de6b0f",
+      "queryText": "Стажировка или junior в интернет-маркетинге, digital"
+    },
+    {
+      "order": 33,
+      "queryId": "q03",
+      "vacancyId": "8b4f21ed-40c3-4eb1-8b4f-71bd384a1cfa",
+      "queryText": "Бариста или работа в кофейне, без опыта"
+    },
+    {
+      "order": 34,
+      "queryId": "q04",
+      "vacancyId": "d8fcc204-56e7-4658-b74f-23d925dc9ed5",
+      "queryText": "Кладовщик 2 на 2, вечерние или ночные смены, на месте работодателя"
+    },
+    {
+      "order": 35,
+      "queryId": "q05",
+      "vacancyId": "1be7ab13-f33e-4406-b028-4671231ff41a",
+      "queryText": "Комплектовщик или сортировщик на складе, ночные смены"
+    },
+    {
+      "order": 36,
+      "queryId": "q06",
+      "vacancyId": "f68b36f0-92d4-46e3-ba55-a08f7ac5a678",
+      "queryText": "Логист, экспедитор или менеджер по логистике, график 5 на 2"
+    },
+    {
+      "order": 37,
+      "queryId": "q07",
+      "vacancyId": "39735684-62df-4e51-aaa9-e3ae0a94e001",
+      "queryText": "Подработка продавцом в магазине, частичная занятость"
+    },
+    {
+      "order": 38,
+      "queryId": "q08",
+      "vacancyId": "6ee6fd4b-2f25-421e-8078-5fa6d3ffbc7b",
+      "queryText": "Удалённая работа support или help desk specialist"
+    },
+    {
+      "order": 39,
+      "queryId": "q09",
+      "vacancyId": "f6fc789f-265d-4baa-b035-d7c69b6f153d",
+      "queryText": "Программист 1C, удалённо, полная занятость"
+    },
+    {
+      "order": 40,
+      "queryId": "q10",
+      "vacancyId": "f6fe17b3-bf0c-46bf-8d62-aa100ccc2cac",
+      "queryText": "Официант или повар без опыта, сменный график"
+    },
+    {
+      "order": 41,
+      "queryId": "q11",
+      "vacancyId": "a65967ba-25f6-4577-a662-79d163203919",
+      "queryText": "Водитель категории В, разъездной формат и доставка"
+    },
+    {
+      "order": 42,
+      "queryId": "q12",
+      "vacancyId": "e8e4c16c-6d0a-4e88-ae6e-109660ef03ef",
+      "queryText": "Стартовая роль в подборе персонала, IT-сфера, стажировка или junior"
+    },
+    {
+      "order": 43,
+      "queryId": "q13",
+      "vacancyId": "8e90895a-d08c-4959-baf7-f79a62a3bcaa",
+      "queryText": "Удалённый ассистент интернет-маркетолога, контент и аналитика"
+    },
+    {
+      "order": 44,
+      "queryId": "q14",
+      "vacancyId": "a0fec86d-9e52-402b-9a7c-248ade9f05d2",
+      "queryText": "Мерчендайзер или торговый представитель, разъездной характер"
+    },
+    {
+      "order": 45,
+      "queryId": "q15",
+      "vacancyId": "076de5ba-611a-4c40-98b0-c71a01db640a",
+      "queryText": "Кондитер или помощник кондитера, сменный график, десерты"
+    },
+    {
+      "order": 46,
+      "queryId": "q16",
+      "vacancyId": "308483bc-ca70-47c0-a961-9f2c7a653d6d",
+      "queryText": "ПВЗ Ozon или Wildberries, выдача посылок, приём заказов"
+    },
+    {
+      "order": 47,
+      "queryId": "q17",
+      "vacancyId": "a63db2c4-59db-4f41-86b6-0720299a4699",
+      "queryText": "Нужна работа с к8с и докером"
+    },
+    {
+      "order": 48,
+      "queryId": "q18",
+      "vacancyId": "cc02dcf9-d943-4d3f-9c57-b8bf69430a41",
+      "queryText": "Ищу позицию: постгрес и тайпскрипт"
+    },
+    {
+      "order": 49,
+      "queryId": "q19",
+      "vacancyId": "edd8b308-7a7b-4e7f-8c81-f70901c67954",
+      "queryText": "Хочу в js и реакт, можно удалённо"
+    },
+    {
+      "order": 50,
+      "queryId": "q20",
+      "vacancyId": "14db321d-e48d-43a8-9e71-d7ed638c4adb",
+      "queryText": "Работа с питоном и джанго"
+    },
+    {
+      "order": 51,
+      "queryId": "q21",
+      "vacancyId": "2156f62f-99d0-4dfb-bd73-a515f9f4c43a",
+      "queryText": "Хочу работать с данными, но чтобы это было связано с медициной"
+    },
+    {
+      "order": 52,
+      "queryId": "q22",
+      "vacancyId": "4103d9a2-c719-4229-a87c-d88c54afe09b",
+      "queryText": "Нравится помогать людям и разбираться в технике, без названия должности"
+    },
+    {
+      "order": 53,
+      "queryId": "q23",
+      "vacancyId": "714008d8-6c2b-4c58-8f77-bca214410302",
+      "queryText": "Хочу что-то спокойное с цифрами и таблицами, можно из дома"
+    },
+    {
+      "order": 54,
+      "queryId": "q24",
+      "vacancyId": "3b4f4aaa-278e-40c9-8c62-f0df749a6cf4",
+      "queryText": "Интересно собирать компьютеры и объяснять это другим"
+    },
+    {
+      "order": 55,
+      "queryId": "q25",
+      "vacancyId": "9dfb057c-432e-47ee-a59b-c0a00148cc3a",
+      "queryText": "Хочу быть рядом с едой, но не стоять у плиты весь день"
+    },
+    {
+      "order": 56,
+      "queryId": "q26",
+      "vacancyId": "16958e0f-489a-45d5-a3fd-82574cd75b78",
+      "queryText": "Куда можно вырасти с позиции тестировщика-джуна"
+    },
+    {
+      "order": 57,
+      "queryId": "q27",
+      "vacancyId": "624acb67-2996-48d7-9b87-32cb08a9536b",
+      "queryText": "Какие вакансии близки к поддержке пользователей, но требуют на один навык больше"
+    },
+    {
+      "order": 58,
+      "queryId": "q28",
+      "vacancyId": "6444dbad-ea2e-4126-9d1f-52187da56be5",
+      "queryText": "После стажировки в маркетинге куда логично идти дальше"
+    },
+    {
+      "order": 59,
+      "queryId": "q29",
+      "vacancyId": "542a116f-2560-4824-9591-60445dc42444",
+      "queryText": "Что учить, если сейчас я бариста и хочу в офис"
+    },
+    {
+      "order": 60,
+      "queryId": "q30",
+      "vacancyId": "a3937006-adf9-422a-b383-0eeaa27faca1",
+      "queryText": "Куда расти джуну на Python в Минске"
+    },
+    {
+      "order": 61,
+      "queryId": "q01",
+      "vacancyId": "f378e272-7d98-4010-a206-418e11ff6466",
+      "queryText": "Студент без опыта, ПВЗ Wildberries или Ozon, на месте работодателя"
+    },
+    {
+      "order": 62,
+      "queryId": "q02",
+      "vacancyId": "8a3e76d7-540b-4ed6-a594-2903dc26f0c1",
+      "queryText": "Стажировка или junior в интернет-маркетинге, digital"
+    },
+    {
+      "order": 63,
+      "queryId": "q03",
+      "vacancyId": "65be4ced-f81b-4774-834c-009aef9519d4",
+      "queryText": "Бариста или работа в кофейне, без опыта"
+    },
+    {
+      "order": 64,
+      "queryId": "q04",
+      "vacancyId": "891aa2c0-404f-4212-a2d3-06f004f683d6",
+      "queryText": "Кладовщик 2 на 2, вечерние или ночные смены, на месте работодателя"
+    },
+    {
+      "order": 65,
+      "queryId": "q05",
+      "vacancyId": "a914eb80-6a06-46d4-921f-1cd3f2c01a8d",
+      "queryText": "Комплектовщик или сортировщик на складе, ночные смены"
+    },
+    {
+      "order": 66,
+      "queryId": "q06",
+      "vacancyId": "475f783f-40f8-4ea6-8e1e-f87d76dd1364",
+      "queryText": "Логист, экспедитор или менеджер по логистике, график 5 на 2"
+    },
+    {
+      "order": 67,
+      "queryId": "q07",
+      "vacancyId": "460d8db2-1b51-4514-bb37-fb3fc238726b",
+      "queryText": "Подработка продавцом в магазине, частичная занятость"
+    },
+    {
+      "order": 68,
+      "queryId": "q08",
+      "vacancyId": "122ab3fc-065c-4fb9-ba99-bad829a3edb8",
+      "queryText": "Удалённая работа support или help desk specialist"
+    },
+    {
+      "order": 69,
+      "queryId": "q09",
+      "vacancyId": "1c2ab1d6-ef64-4949-9c60-5353807a4dd6",
+      "queryText": "Программист 1C, удалённо, полная занятость"
+    },
+    {
+      "order": 70,
+      "queryId": "q10",
+      "vacancyId": "527ddd3e-0bf6-4550-a9e3-29658361c5c9",
+      "queryText": "Официант или повар без опыта, сменный график"
+    },
+    {
+      "order": 71,
+      "queryId": "q11",
+      "vacancyId": "ad9c9c84-3a8f-41b3-b081-1757acd0dde4",
+      "queryText": "Водитель категории В, разъездной формат и доставка"
+    },
+    {
+      "order": 72,
+      "queryId": "q12",
+      "vacancyId": "cf0e27b7-93cd-4c31-9a90-0710ace4bc62",
+      "queryText": "Стартовая роль в подборе персонала, IT-сфера, стажировка или junior"
+    },
+    {
+      "order": 73,
+      "queryId": "q13",
+      "vacancyId": "5309e92a-500e-4bb6-ab7f-e19893fbdb08",
+      "queryText": "Удалённый ассистент интернет-маркетолога, контент и аналитика"
+    },
+    {
+      "order": 74,
+      "queryId": "q14",
+      "vacancyId": "c6bde7ed-d87b-491b-b270-345230af963e",
+      "queryText": "Мерчендайзер или торговый представитель, разъездной характер"
+    },
+    {
+      "order": 75,
+      "queryId": "q15",
+      "vacancyId": "c58ee88a-4ffa-43c5-8ef4-e1aadcfeb065",
+      "queryText": "Кондитер или помощник кондитера, сменный график, десерты"
+    },
+    {
+      "order": 76,
+      "queryId": "q16",
+      "vacancyId": "2a462834-47f4-4689-ac6e-d4de0175a4ab",
+      "queryText": "ПВЗ Ozon или Wildberries, выдача посылок, приём заказов"
+    },
+    {
+      "order": 77,
+      "queryId": "q17",
+      "vacancyId": "ad8e014f-9365-4956-bbae-d1a5841a4773",
+      "queryText": "Нужна работа с к8с и докером"
+    },
+    {
+      "order": 78,
+      "queryId": "q18",
+      "vacancyId": "7e7921d2-7014-4bcc-934d-438c9fe14fcd",
+      "queryText": "Ищу позицию: постгрес и тайпскрипт"
+    },
+    {
+      "order": 79,
+      "queryId": "q19",
+      "vacancyId": "2746b00f-9617-4b9d-9095-f16a250f56a9",
+      "queryText": "Хочу в js и реакт, можно удалённо"
+    },
+    {
+      "order": 80,
+      "queryId": "q20",
+      "vacancyId": "ab3745a9-aeaa-4191-b848-15e83dc83cfa",
+      "queryText": "Работа с питоном и джанго"
+    },
+    {
+      "order": 81,
+      "queryId": "q21",
+      "vacancyId": "bffb70e3-0d0f-4ae9-9cf3-06aaa74781f9",
+      "queryText": "Хочу работать с данными, но чтобы это было связано с медициной"
+    },
+    {
+      "order": 82,
+      "queryId": "q22",
+      "vacancyId": "9103e81c-04ef-4744-a72f-5aa2a3a8a631",
+      "queryText": "Нравится помогать людям и разбираться в технике, без названия должности"
+    },
+    {
+      "order": 83,
+      "queryId": "q23",
+      "vacancyId": "08fa6b25-3ac8-4d57-a907-1e1a24896be1",
+      "queryText": "Хочу что-то спокойное с цифрами и таблицами, можно из дома"
+    },
+    {
+      "order": 84,
+      "queryId": "q24",
+      "vacancyId": "8af1be99-2215-46db-9331-fd6ba90774a7",
+      "queryText": "Интересно собирать компьютеры и объяснять это другим"
+    },
+    {
+      "order": 85,
+      "queryId": "q25",
+      "vacancyId": "6c91582a-4ca3-4694-9e4e-9ae5c79c6aec",
+      "queryText": "Хочу быть рядом с едой, но не стоять у плиты весь день"
+    },
+    {
+      "order": 86,
+      "queryId": "q26",
+      "vacancyId": "1787de65-8638-4da7-bd9e-88ce968ede5d",
+      "queryText": "Куда можно вырасти с позиции тестировщика-джуна"
+    },
+    {
+      "order": 87,
+      "queryId": "q27",
+      "vacancyId": "daba4035-9473-4eb1-ae03-3a4645a78577",
+      "queryText": "Какие вакансии близки к поддержке пользователей, но требуют на один навык больше"
+    },
+    {
+      "order": 88,
+      "queryId": "q28",
+      "vacancyId": "5309e92a-500e-4bb6-ab7f-e19893fbdb08",
+      "queryText": "После стажировки в маркетинге куда логично идти дальше"
+    },
+    {
+      "order": 89,
+      "queryId": "q29",
+      "vacancyId": "1a0f2eb0-db98-45f7-a8be-c835696635df",
+      "queryText": "Что учить, если сейчас я бариста и хочу в офис"
+    },
+    {
+      "order": 90,
+      "queryId": "q30",
+      "vacancyId": "b46b1bd7-afbb-4ff3-b1d5-5535f5b93e69",
+      "queryText": "Куда расти джуну на Python в Минске"
+    },
+    {
+      "order": 91,
+      "queryId": "q01",
+      "vacancyId": "1d151ac6-9524-4ba3-8636-9c59962bd904",
+      "queryText": "Студент без опыта, ПВЗ Wildberries или Ozon, на месте работодателя"
+    },
+    {
+      "order": 92,
+      "queryId": "q02",
+      "vacancyId": "c640377c-82e6-494b-abc6-03831a0109ca",
+      "queryText": "Стажировка или junior в интернет-маркетинге, digital"
+    },
+    {
+      "order": 93,
+      "queryId": "q03",
+      "vacancyId": "8fa39897-c7c8-4420-ab7d-2cf35cef76a3",
+      "queryText": "Бариста или работа в кофейне, без опыта"
+    },
+    {
+      "order": 94,
+      "queryId": "q04",
+      "vacancyId": "7193fbbc-ab78-4c93-8698-59cbeba901b0",
+      "queryText": "Кладовщик 2 на 2, вечерние или ночные смены, на месте работодателя"
+    },
+    {
+      "order": 95,
+      "queryId": "q05",
+      "vacancyId": "6f7db2c4-6829-4651-b0ca-5f14a71ab764",
+      "queryText": "Комплектовщик или сортировщик на складе, ночные смены"
+    },
+    {
+      "order": 96,
+      "queryId": "q06",
+      "vacancyId": "dae46af6-e277-4fef-8b62-59312b07d0af",
+      "queryText": "Логист, экспедитор или менеджер по логистике, график 5 на 2"
+    },
+    {
+      "order": 97,
+      "queryId": "q07",
+      "vacancyId": "34f46f8b-7023-433c-b6cf-8e87e5aaca98",
+      "queryText": "Подработка продавцом в магазине, частичная занятость"
+    },
+    {
+      "order": 98,
+      "queryId": "q08",
+      "vacancyId": "3497c45f-2e23-4740-b193-3cde74a18ea8",
+      "queryText": "Удалённая работа support или help desk specialist"
+    },
+    {
+      "order": 99,
+      "queryId": "q09",
+      "vacancyId": "507d8a61-1b29-424a-9f30-33afd46d98bb",
+      "queryText": "Программист 1C, удалённо, полная занятость"
+    },
+    {
+      "order": 100,
+      "queryId": "q10",
+      "vacancyId": "a79612ea-ebdc-44b7-b1ef-0511ac3921f3",
+      "queryText": "Официант или повар без опыта, сменный график"
+    }
+  ]
+}

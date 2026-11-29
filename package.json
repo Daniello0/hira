@@ -11,6 +11,7 @@
   "scripts": {
     "build": "npm run build -w @hira/contracts && npm run build -w @hira/core-api && npm run build -w @hira/retrieval-service && npm run build -w @hira/llm-service && npm run build -w @hira/ingestion-service && npm run build -w @hira/web && npm run build -w @hira/eval",
     "eval": "npm run eval -w @hira/eval --",
+    "eval:pool": "npm run pool -w @hira/eval",
     "lint": "eslint .",
     "test": "vitest run",
     "format": "prettier --write ."
