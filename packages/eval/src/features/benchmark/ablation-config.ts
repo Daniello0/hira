@@ -57,6 +57,19 @@ export const ABLATIONS: readonly AblationConfig[] = [
   row('8', 'full pipeline with personalization', { branches: ALL, rerank: true, personalize: true }),
 ];
 
+/** Rows 1b/1c stay in retrieval API but are out of chapter-4 scope (ADR-064). */
+export const EXCLUDED_ABLATION_IDS = new Set(['1b', '1c']);
+
+/** Ablation table and default `npm run eval` / `eval:pool` set. */
+export const BENCHMARK_ABLATIONS: readonly AblationConfig[] = ABLATIONS.filter(
+  (item) => !EXCLUDED_ABLATION_IDS.has(item.id),
+);
+
+/** Whether `npm run eval` and the qrels pool may use this row. */
+export function isBenchmarkAblation(id: string): boolean {
+  return !EXCLUDED_ABLATION_IDS.has(id);
+}
+
 /** How many vacancies a metric run asks for. Recall@50 needs the service maximum. */
 export const EVAL_LIMIT = 50;
 

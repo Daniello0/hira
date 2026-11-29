@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { IntentType, QueryComplexity, type RetrievalRequest, type RetrievalResponse } from '@hira/contracts';
-import { ABLATIONS } from './features/benchmark/ablation-config';
+import { BENCHMARK_ABLATIONS } from './features/benchmark/ablation-config';
 import { loadQueries, type BenchmarkQuery } from './features/benchmark/load-benchmark';
 import { selectJudgmentPairs } from './features/benchmark/select-judgment-pairs';
 
@@ -31,7 +31,7 @@ async function main(): Promise<void> {
         version: 1,
         targetJudgments: TARGET_PAIRS,
         poolTopK: POOL_TOP_K,
-        note: 'Label grades in benchmark/qrels.json; see benchmark/LABELING.md',
+        note: 'Label grades in benchmark/qrels.json; see benchmark/LABELING.md. Pool uses BENCHMARK_ABLATIONS (ADR-064: no sparse 1b/1c).',
         pairs: pairs.map((pair, index) => ({
           order: index + 1,
           queryId: pair.queryId,
@@ -53,8 +53,7 @@ async function poolForQuery(
 ): Promise<string[]> {
   const merged: string[] = [];
   const seen = new Set<string>();
-  for (const config of ABLATIONS) {
-    if (config.id === '1b' || config.id === '1c') continue;
+  for (const config of BENCHMARK_ABLATIONS) {
     if (config.options.rerank === true) continue;
     const ids = await searchTop(query, config.options, baseUrl, token);
     for (const id of ids.slice(0, POOL_TOP_K)) {

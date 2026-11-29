@@ -29,7 +29,7 @@
 | Q8 | Уведомления — **направления развития**, не в scope курсовой | [00](00-vision-and-scope.md) |
 | Q10 | Подтверждено: ingestion — **отдельный микросервис** | [01](01-architecture.md) |
 | Q11 | Лексическая ветвь — **BM25** через `pg_textsearch`. Объяснение «зачем» — [llm-lexical-graph-summary.md](llm-lexical-graph-summary.md) | [02](02-retrieval-layer.md), ADR-017 |
-| Q12 | **Обе** лексические реализации: BM25 (`pg_textsearch`) + sparse BGE-M3; сравнение в абляциях | [02](02-retrieval-layer.md), [08](08-evaluation.md) |
+| Q12 | В коде — BM25 + optional sparse BGE-M3. **Курсовая гл. 4:** сравниваем только BM25 (1a), sparse **1b/1c** вне scope — ADR-064 | [02](02-retrieval-layer.md), [08](08-evaluation.md), ADR-064 |
 | Q13 | Админ-раздел в UI — **нет**, достаточно эндпоинта + Swagger | [03](03-data-sources.md) |
 | Q14 | Минимум — **вся Республика Беларусь**. Европа/Америка/мир — если хватит ресурсов | [03](03-data-sources.md), ADR-018 |
 | Q15 | Трекер статуса отклика — **нет**, на диплом (MCP, агенты, автоотклик) | [00](00-vision-and-scope.md), [04](04-data-model.md) |

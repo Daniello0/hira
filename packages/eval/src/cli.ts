@@ -1,7 +1,13 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { IntentType, QueryComplexity, type RetrievalRequest, type RetrievalResponse, type SearchIntent } from '@hira/contracts';
-import { ABLATIONS, EVAL_LIMIT, ablationById, type AblationConfig } from './features/benchmark/ablation-config';
+import {
+  BENCHMARK_ABLATIONS,
+  EVAL_LIMIT,
+  ablationById,
+  isBenchmarkAblation,
+  type AblationConfig,
+} from './features/benchmark/ablation-config';
 import { loadJudgments, loadQueries, type BenchmarkQuery } from './features/benchmark/load-benchmark';
 import { scoreRun, type RankedQuery } from './features/benchmark/score-run';
 
@@ -14,7 +20,7 @@ const ROOT = path.resolve(__dirname, '../../..');
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const configId = readFlag(args, '--config');
-  const configs = configId === undefined ? [...ABLATIONS] : selected(configId);
+  const configs = configId === undefined ? [...BENCHMARK_ABLATIONS] : selected(configId);
   const queries = loadQueries(path.join(ROOT, 'benchmark/queries.json'));
   const judgments = loadJudgments(path.join(ROOT, 'benchmark/qrels.json'));
   const baseUrl = process.env.RETRIEVAL_URL?.trim() || 'http://127.0.0.1:4001';
@@ -35,6 +41,7 @@ async function main(): Promise<void> {
 }
 
 function selected(id: string): AblationConfig[] {
+  if (!isBenchmarkAblation(id)) throw new Error(`ablation ${id} is excluded from benchmark (ADR-064)`);
   const config = ablationById(id);
   if (config === undefined) throw new Error(`unknown ablation ${id}`);
   return [config];

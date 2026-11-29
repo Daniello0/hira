@@ -2,7 +2,7 @@
   "version": 1,
   "targetJudgments": 100,
   "poolTopK": 8,
-  "note": "Label grades in benchmark/qrels.json; see benchmark/LABELING.md",
+  "note": "Label grades in benchmark/qrels.json; see benchmark/LABELING.md. Pool uses BENCHMARK_ABLATIONS (ADR-064: no sparse 1b/1c).",
   "pairs": [
     {
       "order": 1,
@@ -97,7 +97,7 @@
     {
       "order": 16,
       "queryId": "q16",
-      "vacancyId": "0b3d8906-bf3f-4eb5-9194-dbef0557cd68",
+      "vacancyId": "308483bc-ca70-47c0-a961-9f2c7a653d6d",
       "queryText": "ПВЗ Ozon или Wildberries, выдача посылок, приём заказов"
     },
     {
@@ -187,7 +187,7 @@
     {
       "order": 31,
       "queryId": "q01",
-      "vacancyId": "e037ce35-9839-4321-9ba9-9532b8187f6d",
+      "vacancyId": "f378e272-7d98-4010-a206-418e11ff6466",
       "queryText": "Студент без опыта, ПВЗ Wildberries или Ozon, на месте работодателя"
     },
     {
@@ -265,7 +265,7 @@
     {
       "order": 44,
       "queryId": "q14",
-      "vacancyId": "a0fec86d-9e52-402b-9a7c-248ade9f05d2",
+      "vacancyId": "c6bde7ed-d87b-491b-b270-345230af963e",
       "queryText": "Мерчендайзер или торговый представитель, разъездной характер"
     },
     {
@@ -277,7 +277,7 @@
     {
       "order": 46,
       "queryId": "q16",
-      "vacancyId": "308483bc-ca70-47c0-a961-9f2c7a653d6d",
+      "vacancyId": "0b3d8906-bf3f-4eb5-9194-dbef0557cd68",
       "queryText": "ПВЗ Ozon или Wildberries, выдача посылок, приём заказов"
     },
     {
@@ -307,7 +307,7 @@
     {
       "order": 51,
       "queryId": "q21",
-      "vacancyId": "2156f62f-99d0-4dfb-bd73-a515f9f4c43a",
+      "vacancyId": "bffb70e3-0d0f-4ae9-9cf3-06aaa74781f9",
       "queryText": "Хочу работать с данными, но чтобы это было связано с медициной"
     },
     {
@@ -349,7 +349,7 @@
     {
       "order": 58,
       "queryId": "q28",
-      "vacancyId": "6444dbad-ea2e-4126-9d1f-52187da56be5",
+      "vacancyId": "5309e92a-500e-4bb6-ab7f-e19893fbdb08",
       "queryText": "После стажировки в маркетинге куда логично идти дальше"
     },
     {
@@ -367,7 +367,7 @@
     {
       "order": 61,
       "queryId": "q01",
-      "vacancyId": "f378e272-7d98-4010-a206-418e11ff6466",
+      "vacancyId": "e037ce35-9839-4321-9ba9-9532b8187f6d",
       "queryText": "Студент без опыта, ПВЗ Wildberries или Ozon, на месте работодателя"
     },
     {
@@ -445,7 +445,7 @@
     {
       "order": 74,
       "queryId": "q14",
-      "vacancyId": "c6bde7ed-d87b-491b-b270-345230af963e",
+      "vacancyId": "4e15ee18-f0bc-4379-9f73-dafa4252399b",
       "queryText": "Мерчендайзер или торговый представитель, разъездной характер"
     },
     {
@@ -487,7 +487,7 @@
     {
       "order": 81,
       "queryId": "q21",
-      "vacancyId": "bffb70e3-0d0f-4ae9-9cf3-06aaa74781f9",
+      "vacancyId": "2156f62f-99d0-4dfb-bd73-a515f9f4c43a",
       "queryText": "Хочу работать с данными, но чтобы это было связано с медициной"
     },
     {
@@ -529,7 +529,7 @@
     {
       "order": 88,
       "queryId": "q28",
-      "vacancyId": "5309e92a-500e-4bb6-ab7f-e19893fbdb08",
+      "vacancyId": "531741f4-393b-4262-9628-66306e1936cc",
       "queryText": "После стажировки в маркетинге куда логично идти дальше"
     },
     {
@@ -601,7 +601,7 @@
     {
       "order": 100,
       "queryId": "q10",
-      "vacancyId": "a79612ea-ebdc-44b7-b1ef-0511ac3921f3",
+      "vacancyId": "04da1fb6-04a6-4111-a992-cafbcd9d4b1f",
       "queryText": "Официант или повар без опыта, сменный график"
     }
   ]

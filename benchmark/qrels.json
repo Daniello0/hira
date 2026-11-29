@@ -1,6 +1,6 @@
 {
   "version": 1,
   "scale": [0, 1, 2, 3],
-  "note": "Author labels only. Target: 100 query-vacancy pairs (ADR-062). Grades: 3 exact, 2 relevant, 1 partial, 0 irrelevant.",
+  "note": "Author labels only. Target: 100 pairs (ADR-062). Pool from BENCHMARK_ABLATIONS — no sparse 1b/1c (ADR-064). Grades: 3 exact, 2 relevant, 1 partial, 0 irrelevant.",
   "judgments": []
 }
