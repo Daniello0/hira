@@ -235,7 +235,8 @@ services:
       REDIS_URL: redis://redis:6379
       INGEST_LIMIT: ${INGEST_LIMIT:-2000}
       TEI_EMBED_URL: http://tei:80
-      TEI_SPARSE_URL: ${TEI_SPARSE_URL:-http://tei:80}
+      # Пусто по умолчанию: TEI cpu-1.9 не отдаёт BGE-M3 lexical_weights на /embed_sparse (ADR-063).
+      TEI_SPARSE_URL: ${TEI_SPARSE_URL:-}
       TEI_MINILM_URL: ${TEI_MINILM_URL:-http://tei-minilm:80}
       LLM_SERVICE_URL: http://llm-service:4002
       # ESCO CSVs from ESCO_HOST_DIR are mounted at /app/esco; with no CSVs the import is skipped.

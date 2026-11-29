@@ -10,9 +10,9 @@
 
 1. **Docker:** `postgres`, `redis`, `tei` (BGE-M3), `ingestion-service` — healthy. При необходимости — `tei-rerank`, `core-api`, `retrieval-service` для ручной проверки поиска.
 2. **Ablation-векторы** (не прод-поиск, только гл. 4):
-   - `COMPOSE_BAKE=0 docker compose --profile ablation up -d tei-minilm`
-   - В `ingestion-service`: `TEI_SPARSE_URL=http://tei:80` (BGE-M3 `/embed_sparse`), `TEI_MINILM_URL=http://tei-minilm:80`
-   - Очередь `EMBED` в тике дописывает `sparse_embedding` и `embedding_minilm` (см. `embed-ablation.ts`).
+   - `COMPOSE_BAKE=0 docker compose --profile ablation up -d tei-minilm`; в ingestion: `TEI_MINILM_URL=http://tei-minilm:80`
+   - **MiniLM:** очередь `EMBED` пишет `embedding_minilm` (`embed-ablation.ts`).
+   - **Sparse BGE-M3:** только при рабочем `TEI_SPARSE_URL` (TEI с поддержкой BGE-M3 lexical weights, см. ADR-063). На TEI cpu-1.9 + `cls` вызов `/embed_sparse` даёт 424 — по умолчанию URL **не** задаём.
 3. **Проверка в БД:** рост `COUNT(*) WHERE embedding_minilm IS NOT NULL` и `sparse_embedding IS NOT NULL` на `vacancies`.
 4. **Снимок:** `pg_dump -Fc` → `benchmark/snapshots/`; метаданные — `Записка/evidence/benchmark-snapshot-*.md`. Финальный снимок — после ablation embed и (по желанию) паузы ingestion.
 

@@ -106,7 +106,7 @@ docker compose exec ingestion-service node -e "fetch('http://127.0.0.1:4003/inte
 | `SKILL_LINK_USE_TEI` | `false` при local extract | TEI на каждую поверхность в каскаде привязки; см. ADR-060 |
 | `PAUSE_GRAPH_DURING_SKILL_BACKFILL` | `true` | Не гонять `GRAPH`, пока много вакансий без навыков (ADR-061) |
 | `SKILL_BACKFILL_GRAPH_PAUSE_MIN` | `500` | Порог pending для паузы `GRAPH` |
-| `TEI_SPARSE_URL` | _(пусто)_ | Отдельный TEI с `/embed_sparse`; без него sparse-абляция не вызывается |
+| `TEI_SPARSE_URL` | _(пусто)_ | BGE-M3 sparse weights; нужен TEI с `m3_sparse` (не cls-only BGE-M3), см. ADR-063 |
 | `LLM_DAILY_BUDGET` | `200` | Только при `SKILL_EXTRACTION_USE_LLM=true`: вызовов в сутки (UTC), счётчик в Redis |
 | `SOURCE_RABOTA_BY_ENABLED`, `SOURCE_GSZ_ENABLED`, `SOURCE_HABR_CAREER_ENABLED`, `SOURCE_PRACA_BY_ENABLED` | `true` | Источники 1–4 |
 | `SOURCE_LINKEDIN_ENABLED` | `false` | Гостевые страницы LinkedIn. По умолчанию **выкл.** (Cloudflare/медленно); см. Wiki/03 §1.3.1 |
