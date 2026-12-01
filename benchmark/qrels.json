@@ -826,7 +826,7 @@
       "vacancyTitle": "Продавец-консультант в магазин товаров для новорожденных",
       "sourceUrl": "https://rabota.by/vacancy/139660712",
       "openUrl": "http://127.0.0.1:4000/api/v1/vacancies/9103e81c-04ef-4744-a72f-5aa2a3a8a631",
-      "grade": null
+      "grade": 0
     },
     {
       "order": 83,
