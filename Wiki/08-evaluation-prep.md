@@ -59,5 +59,7 @@
 
 - [ ] `embedding` и `embedding_minilm` достаточны для строк **0, 2**; sparse не требуется (ADR-064).
 - [ ] Зафиксирован дамп и его id в evidence.
-- [x] В `qrels.json` разметка автора: **99/100** (2026-12-01, evidence `qrels-labeling-2026-12-01.md`); order 82 — без grade.
-- [ ] Есть хотя бы один полный прогон eval по конфигам 1a, 3, 6, 7.
+- [x] В `qrels.json` **100/100** (2026-12-01).
+- [x] Снимок `hira-benchmark-eval-2026-12-01.dump` + `benchmark-snapshot-2026-12-01.md`.
+- [x] Полный `npm run eval` — `eval-run-2026-12-01.md` (rerank TEI на момент прогона выкл.).
+- [ ] Повтор eval с healthy `tei-rerank` для строк **7, 8** (рекомендуется).

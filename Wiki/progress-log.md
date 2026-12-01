@@ -25,7 +25,7 @@
 | 13 | **Frontend: чат, стриминг, вызов** | Next.js, dark EN UI, SSE, vacancy cards, match explanation, экран Call, spinner «Searching…» | **90** |
 | 14 | **Frontend: профиль, библиотека, избранное, billing** | Profile, library, favorites, memory, mock `/billing` | **90** |
 | 15 | **Ingestion: источники 4–6** | praca.by, LinkedIn, Indeed; `is_foreign_remote` + filter | **60** |
-| 16 | **Экспериментальная оценка** | 30 запросов, 9 конфигов, **qrels 99/100** (2026-12-01); eval по конфигам — после healthy retrieval | **65** |
+| 16 | **Экспериментальная оценка** | qrels **100/100**, снимок БД 2026-12-01, первый полный eval (9 конфигов); перегон 7/8 с rerank — опционально | **80** |
 | 17 | **Интеграция и подготовка к защите** | Vitest ≥70%, `docker compose up`, runbook, smoke E2E. Runbook в README; экраны и один ход LLM проверены 2026-11-21. Покрытие процентом в этот день не пересчитывалось. Поиск по корпусу ждёт TEI | **40** |
 
 ---
