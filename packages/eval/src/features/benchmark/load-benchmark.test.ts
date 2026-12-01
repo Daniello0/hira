@@ -10,7 +10,8 @@ describe('benchmark files', () => {
     expect(queries).toHaveLength(30);
   });
 
-  it('ships with an empty judgment file', () => {
-    expect(loadJudgments(path.join(ROOT, 'benchmark/qrels.json'))).toEqual([]);
+  it('ignores labeling rows until grade is set', () => {
+    const rows = loadJudgments(path.join(ROOT, 'benchmark/qrels.json'));
+    expect(rows.every((row) => Number.isInteger(row.grade) && row.grade >= 0 && row.grade <= 3)).toBe(true);
   });
 });

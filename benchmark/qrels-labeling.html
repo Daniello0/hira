@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hira qrels — разметка</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f5f7;
+      --card: #fff;
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --accent: #0071e3;
+      --border: #d2d2d7;
+      --done: #248a3d;
+    }
+  @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1e;
+        --card: #2c2c2e;
+        --text: #f5f5f7;
+        --muted: #98989d;
+        --border: #48484a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 0 16px 120px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0 12px;
+      margin-bottom: 20px;
+    }
+    h1 { font-size: 1.25rem; margin: 0 0 8px; font-weight: 600; }
+  .scale { font-size: 0.9rem; color: var(--muted); margin: 0 0 10px; }
+  .scale strong { color: var(--text); }
+  #progress { font-size: 0.95rem; font-weight: 600; }
+  main { max-width: 640px; margin: 0 auto; }
+  article {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 16px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+  article.done { border-color: color-mix(in srgb, var(--done) 50%, var(--border)); }
+    .meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; }
+  .query {
+      font-size: 1.12rem;
+      font-weight: 600;
+      margin: 0 0 10px;
+      line-height: 1.35;
+    }
+  .vacancy-title { font-size: 0.95rem; color: var(--muted); margin: 0 0 12px; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .links a {
+      display: inline-block;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+  .links a.secondary {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+    .links a.disabled { pointer-events: none; opacity: 0.35; }
+    fieldset {
+      border: none;
+      margin: 0;
+      padding: 0;
+    }
+    legend { font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; padding: 0; }
+    .grades {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .grades label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+    .grades input { position: absolute; opacity: 0; pointer-events: none; }
+    .grades input:checked + span {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 9px;
+      margin: -1px;
+    }
+    footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    footer button {
+      font: inherit;
+      font-weight: 600;
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+    }
+    footer button.secondary {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Разметка qrels (100 пар)</h1>
+    <p class="scale"><strong>0</strong> нерелевантно · <strong>1</strong> частично · <strong>2</strong> релевантно · <strong>3</strong> точное совпадение</p>
+    <p id="progress">Оценено: 0 / 100</p>
+  </header>
+  <main>
+    <article data-order="1">
+    <p class="meta">#1 · q01</p>
+    <p class="query">Студент без опыта, ПВЗ Wildberries или Ozon, на месте работодателя</p>
+    <p class="vacancy-title">Сотрудник на ozon и wildberries</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/134712845" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/e5c24b0c-0fd2-41ae-ba2c-ce6aa7ed2bb9" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="2">
+    <p class="meta">#2 · q02</p>
+    <p class="query">Стажировка или junior в интернет-маркетинге, digital</p>
+    <p class="vacancy-title">Начинающий специалист / стажер в отдел IT-менеджеров</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/138853757" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/5309e92a-500e-4bb6-ab7f-e19893fbdb08" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="3">
+    <p class="meta">#3 · q03</p>
+    <p class="query">Бариста или работа в кофейне, без опыта</p>
+    <p class="vacancy-title">Бариста</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139033533" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/0bf16f86-e3f9-4dae-8724-1c3533ffe9c2" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="4">
+    <p class="meta">#4 · q04</p>
+    <p class="query">Кладовщик 2 на 2, вечерние или ночные смены, на месте работодателя</p>
+    <p class="vacancy-title">Кладовщик-комплектовщик Emall</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/136066390" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/c5dcade1-3434-4374-afce-dca85cf6af6a" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="5">
+    <p class="meta">#5 · q05</p>
+    <p class="query">Комплектовщик или сортировщик на складе, ночные смены</p>
+    <p class="vacancy-title">Комплектовщик на склад</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/138291929" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/b0a92b9c-1b94-49ce-810f-ab3227d5b58d" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="6">
+    <p class="meta">#6 · q06</p>
+    <p class="query">Логист, экспедитор или менеджер по логистике, график 5 на 2</p>
+    <p class="vacancy-title">Менеджер по транспортной логистике</p>
+    <div class="links">
+      <a class="" href="https://www.linkedin.com/jobs/view/4489721852" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/a362e054-8bc1-4ac4-affd-42565827660a" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="7">
+    <p class="meta">#7 · q07</p>
+    <p class="query">Подработка продавцом в магазине, частичная занятость</p>
+    <p class="vacancy-title">Продавец (частичная занятость) (Минск)</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/138001062" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/0bd2ccc3-7880-4073-8f8d-75b3f4612477" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="8">
+    <p class="meta">#8 · q08</p>
+    <p class="query">Удалённая работа support или help desk specialist</p>
+    <p class="vacancy-title">Специалист Help Desk</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139883106" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/a77cc925-63bc-4b34-8008-c5661721b859" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="9">
+    <p class="meta">#9 · q09</p>
+    <p class="query">Программист 1C, удалённо, полная занятость</p>
+    <p class="vacancy-title">Инженер-программист</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139543567" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/3b271a17-90f3-439a-9e34-947495784f54" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="10">
+    <p class="meta">#10 · q10</p>
+    <p class="query">Официант или повар без опыта, сменный график</p>
+    <p class="vacancy-title">Кассир</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139481343" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/56039b57-e524-43c6-8de8-af5389c6ef2b" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="11">
+    <p class="meta">#11 · q11</p>
+    <p class="query">Водитель категории В, разъездной формат и доставка</p>
+    <p class="vacancy-title">Водитель автомобиля категории В, С, D, Е</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/136915814" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/e8c75a3a-ebf7-40be-b4dc-1415331adabf" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="12">
+    <p class="meta">#12 · q12</p>
+    <p class="query">Стартовая роль в подборе персонала, IT-сфера, стажировка или junior</p>
+    <p class="vacancy-title">Руководитель отдела подбора персонала (аутсорсинг/массовый подбор)</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139604464" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/a816c771-c573-490d-877a-9f9f82c05750" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="13">
+    <p class="meta">#13 · q13</p>
+    <p class="query">Удалённый ассистент интернет-маркетолога, контент и аналитика</p>
+    <p class="vacancy-title">Интернет-маркетолог (автозапчасти)</p>
+    <div class="links">
+      <a class="" href="https://career.habr.com/vacancies/1000170197" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/777077af-8eec-4274-a987-ecbffa728710" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="14">
+    <p class="meta">#14 · q14</p>
+    <p class="query">Мерчендайзер или торговый представитель, разъездной характер</p>
+    <p class="vacancy-title">Мерчендайзер</p>
+    <div class="links">
+      <a class="" href="https://praca.by/vacancy/744267/" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/8ba4caed-ed9f-4265-81ef-ea3762ab0e82" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="15">
+    <p class="meta">#15 · q15</p>
+    <p class="query">Кондитер или помощник кондитера, сменный график, десерты</p>
+    <p class="vacancy-title">Помощник кондитера/кондитер</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139445449" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/76715261-389d-41d8-b229-3ce4c6d89658" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="16">
+    <p class="meta">#16 · q16</p>
+    <p class="query">ПВЗ Ozon или Wildberries, выдача посылок, приём заказов</p>
+    <p class="vacancy-title">Менеджер пункта выдачи заказов Wildberries (ПВЗ Валдберрис)</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139882840" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/308483bc-ca70-47c0-a961-9f2c7a653d6d" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="17">
+    <p class="meta">#17 · q17</p>
+    <p class="query">Нужна работа с к8с и докером</p>
+    <p class="vacancy-title">Менеджер по работе с клиентами</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139579999" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/9d9a4ef7-ed64-4b34-b616-b8eefd7372d2" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="18">
+    <p class="meta">#18 · q18</p>
+    <p class="query">Ищу позицию: постгрес и тайпскрипт</p>
+    <p class="vacancy-title">Ведущий менеджер по продажам B2B</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139674106" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/1b567151-ad1f-4998-812b-cd0f4cb7a3ef" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="19">
+    <p class="meta">#19 · q19</p>
+    <p class="query">Хочу в js и реакт, можно удалённо</p>
+    <p class="vacancy-title">Системный администратор с функцией DevOps</p>
+    <div class="links">
+      <a class="" href="https://career.habr.com/vacancies/1000168773" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/d1b4d668-c15f-45da-9d86-7bcc493c75cf" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="20">
+    <p class="meta">#20 · q20</p>
+    <p class="query">Работа с питоном и джанго</p>
+    <p class="vacancy-title">Trainee Data Engineer</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139660468" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/f795c44b-65d4-4836-a7df-2215363c8c91" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="21">
+    <p class="meta">#21 · q21</p>
+    <p class="query">Хочу работать с данными, но чтобы это было связано с медициной</p>
+    <p class="vacancy-title">Комплектовщик</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139571928" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/d432aec4-9225-4513-99d0-2b9c75d60ad8" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="22">
+    <p class="meta">#22 · q22</p>
+    <p class="query">Нравится помогать людям и разбираться в технике, без названия должности</p>
+    <p class="vacancy-title">Младший системный администратор</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/137714449" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/3b4f4aaa-278e-40c9-8c62-f0df749a6cf4" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="23">
+    <p class="meta">#23 · q23</p>
+    <p class="query">Хочу что-то спокойное с цифрами и таблицами, можно из дома</p>
+    <p class="vacancy-title">Менеджер по продажам туров</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139730797" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/32d1d0c2-7620-4182-a95e-ee35adeda0b0" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="24">
+    <p class="meta">#24 · q24</p>
+    <p class="query">Интересно собирать компьютеры и объяснять это другим</p>
+    <p class="vacancy-title">Руководителя-практика для отдела маркетинга</p>
+    <div class="links">
+      <a class="" href="https://career.habr.com/vacancies/1000169632" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/898c0fdb-e46d-4034-ad3a-3df1d94328af" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="25">
+    <p class="meta">#25 · q25</p>
+    <p class="query">Хочу быть рядом с едой, но не стоять у плиты весь день</p>
+    <p class="vacancy-title">Курьер в яндекс еду</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139819348" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/21e9de08-a481-4b8f-9d44-54371826903a" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="26">
+    <p class="meta">#26 · q26</p>
+    <p class="query">Куда можно вырасти с позиции тестировщика-джуна</p>
+    <p class="vacancy-title">Системный аналитик</p>
+    <div class="links">
+      <a class="" href="https://career.habr.com/vacancies/1000168625" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/ba006236-0a5d-41ab-8f2c-87e3145993cb" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="27">
+    <p class="meta">#27 · q27</p>
+    <p class="query">Какие вакансии близки к поддержке пользователей, но требуют на один навык больше</p>
+    <p class="vacancy-title">Помощник Главного инженера проекта (ГИПа)</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139726557" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/7081d6a3-860c-4b95-a2ad-cf7d3d9cdfec" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="28">
+    <p class="meta">#28 · q28</p>
+    <p class="query">После стажировки в маркетинге куда логично идти дальше</p>
+    <p class="vacancy-title">Стажер / начинающий специалист (помощник менеджера по продажам)</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139516162" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/8efa8bd5-c70b-4f98-915f-d588eba497bc" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="29">
+    <p class="meta">#29 · q29</p>
+    <p class="query">Что учить, если сейчас я бариста и хочу в офис</p>
+    <p class="vacancy-title">Бариста</p>
+    <div class="links">
+      <a class="" href="https://praca.by/vacancy/737776/" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/09b3c620-fa01-499b-b8ba-617d1b9fdd74" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="30">
+    <p class="meta">#30 · q30</p>
+    <p class="query">Куда расти джуну на Python в Минске</p>
+    <p class="vacancy-title">AQA Тестировщик (Python)</p>
+    <div class="links">
+      <a class="" href="https://career.habr.com/vacancies/1000168633" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/f3402941-ede6-41e3-98e4-6492a248d462" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="31">
+    <p class="meta">#31 · q01</p>
+    <p class="query">Студент без опыта, ПВЗ Wildberries или Ozon, на месте работодателя</p>
+    <p class="vacancy-title">Водитель</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139577130" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/f378e272-7d98-4010-a206-418e11ff6466" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="32">
+    <p class="meta">#32 · q02</p>
+    <p class="query">Стажировка или junior в интернет-маркетинге, digital</p>
+    <p class="vacancy-title">Маркетолог</p>
+    <div class="links">
+      <a class="" href="https://praca.by/vacancy/748037/" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/c7997af9-b9b3-402e-916c-6cf2a9de6b0f" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="33">
+    <p class="meta">#33 · q03</p>
+    <p class="query">Бариста или работа в кофейне, без опыта</p>
+    <p class="vacancy-title">Бариста</p>
+    <div class="links">
+      <a class="" href="https://praca.by/vacancy/744551/" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/8b4f21ed-40c3-4eb1-8b4f-71bd384a1cfa" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="34">
+    <p class="meta">#34 · q04</p>
+    <p class="query">Кладовщик 2 на 2, вечерние или ночные смены, на месте работодателя</p>
+    <p class="vacancy-title">Кладовщик по размещению товара</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/137854032" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/d8fcc204-56e7-4658-b74f-23d925dc9ed5" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="35">
+    <p class="meta">#35 · q05</p>
+    <p class="query">Комплектовщик или сортировщик на складе, ночные смены</p>
+    <p class="vacancy-title">Комплектовщик на склад</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/138516374" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/1be7ab13-f33e-4406-b028-4671231ff41a" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="36">
+    <p class="meta">#36 · q06</p>
+    <p class="query">Логист, экспедитор или менеджер по логистике, график 5 на 2</p>
+    <p class="vacancy-title">Логист-экспедитор</p>
+    <div class="links">
+      <a class="" href="https://praca.by/vacancy/361299/" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/f68b36f0-92d4-46e3-ba55-a08f7ac5a678" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="37">
+    <p class="meta">#37 · q07</p>
+    <p class="query">Подработка продавцом в магазине, частичная занятость</p>
+    <p class="vacancy-title">Продавец (частичная занятость) ( Гродно)</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/138508272" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/39735684-62df-4e51-aaa9-e3ae0a94e001" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="38">
+    <p class="meta">#38 · q08</p>
+    <p class="query">Удалённая работа support или help desk specialist</p>
+    <p class="vacancy-title">Support Specialist L1</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139462031" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/6ee6fd4b-2f25-421e-8078-5fa6d3ffbc7b" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="39">
+    <p class="meta">#39 · q09</p>
+    <p class="query">Программист 1C, удалённо, полная занятость</p>
+    <p class="vacancy-title">Бизнес - аналитик 1С</p>
+    <div class="links">
+      <a class="" href="https://career.habr.com/vacancies/1000168182" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/f6fc789f-265d-4baa-b035-d7c69b6f153d" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="40">
+    <p class="meta">#40 · q10</p>
+    <p class="query">Официант или повар без опыта, сменный график</p>
+    <p class="vacancy-title">Сотрудник ресторана быстрого питания (без опыта)</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139508887" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/f6fe17b3-bf0c-46bf-8d62-aa100ccc2cac" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="41">
+    <p class="meta">#41 · q11</p>
+    <p class="query">Водитель категории В, разъездной формат и доставка</p>
+    <p class="vacancy-title">Водитель-курьер на своем автомобиле</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139803983" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/a65967ba-25f6-4577-a662-79d163203919" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="42">
+    <p class="meta">#42 · q12</p>
+    <p class="query">Стартовая роль в подборе персонала, IT-сфера, стажировка или junior</p>
+    <p class="vacancy-title">Менеджер по подбору персонала</p>
+    <div class="links">
+      <a class="" href="https://praca.by/vacancy/748621/" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/e8e4c16c-6d0a-4e88-ae6e-109660ef03ef" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="43">
+    <p class="meta">#43 · q13</p>
+    <p class="query">Удалённый ассистент интернет-маркетолога, контент и аналитика</p>
+    <p class="vacancy-title">Маркетолог</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139787935" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/8e90895a-d08c-4959-baf7-f79a62a3bcaa" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="44">
+    <p class="meta">#44 · q14</p>
+    <p class="query">Мерчендайзер или торговый представитель, разъездной характер</p>
+    <p class="vacancy-title">Sales Representative / Торговый представитель (МДФ, ХДФ, ДСП, ЛДСП, напольные покрытия)</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139280739" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/c6bde7ed-d87b-491b-b270-345230af963e" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="45">
+    <p class="meta">#45 · q15</p>
+    <p class="query">Кондитер или помощник кондитера, сменный график, десерты</p>
+    <p class="vacancy-title">Кондитер</p>
+    <div class="links">
+      <a class="" href="https://gsz.gov.by/registration/vacancy/41017035-ab79-4db1-baea-154dbad686cd/" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/076de5ba-611a-4c40-98b0-c71a01db640a" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="46">
+    <p class="meta">#46 · q16</p>
+    <p class="query">ПВЗ Ozon или Wildberries, выдача посылок, приём заказов</p>
+    <p class="vacancy-title">Менеджер пункта выдачи заказов Wildberries (ПВЗ Валдберрис)</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139734000" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/0b3d8906-bf3f-4eb5-9194-dbef0557cd68" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="47">
+    <p class="meta">#47 · q17</p>
+    <p class="query">Нужна работа с к8с и докером</p>
+    <p class="vacancy-title">Администратор проектов</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139012021" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/a63db2c4-59db-4f41-86b6-0720299a4699" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="48">
+    <p class="meta">#48 · q18</p>
+    <p class="query">Ищу позицию: постгрес и тайпскрипт</p>
+    <p class="vacancy-title">Менеджер по продажам вентиляционного оборудования</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139466492" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/cc02dcf9-d943-4d3f-9c57-b8bf69430a41" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="49">
+    <p class="meta">#49 · q19</p>
+    <p class="query">Хочу в js и реакт, можно удалённо</p>
+    <p class="vacancy-title">Техлид / Руководитель кросс-функциональной группы разработки</p>
+    <div class="links">
+      <a class="" href="https://career.habr.com/vacancies/1000168090" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/edd8b308-7a7b-4e7f-8c81-f70901c67954" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="50">
+    <p class="meta">#50 · q20</p>
+    <p class="query">Работа с питоном и джанго</p>
+    <p class="vacancy-title">VIP Customer Support Specialist</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139379446" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/14db321d-e48d-43a8-9e71-d7ed638c4adb" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="51">
+    <p class="meta">#51 · q21</p>
+    <p class="query">Хочу работать с данными, но чтобы это было связано с медициной</p>
+    <p class="vacancy-title">Руководитель отдела продаж</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139798974" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/bffb70e3-0d0f-4ae9-9cf3-06aaa74781f9" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="52">
+    <p class="meta">#52 · q22</p>
+    <p class="query">Нравится помогать людям и разбираться в технике, без названия должности</p>
+    <p class="vacancy-title">Продавец-консультант профессиональной косметики (пр. Независимости, 154, ТЦ &quot;Корона&quot;)</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/132964293" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/4103d9a2-c719-4229-a87c-d88c54afe09b" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="53">
+    <p class="meta">#53 · q23</p>
+    <p class="query">Хочу что-то спокойное с цифрами и таблицами, можно из дома</p>
+    <p class="vacancy-title">Менеджер по туризму</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139765843" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/714008d8-6c2b-4c58-8f77-bca214410302" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="54">
+    <p class="meta">#54 · q24</p>
+    <p class="query">Интересно собирать компьютеры и объяснять это другим</p>
+    <p class="vacancy-title">Младший системный администратор</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/137714449" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/3b4f4aaa-278e-40c9-8c62-f0df749a6cf4" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="55">
+    <p class="meta">#55 · q25</p>
+    <p class="query">Хочу быть рядом с едой, но не стоять у плиты весь день</p>
+    <p class="vacancy-title">Пеший курьер (Экспресс доставки)</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/138809187" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/9dfb057c-432e-47ee-a59b-c0a00148cc3a" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="56">
+    <p class="meta">#56 · q26</p>
+    <p class="query">Куда можно вырасти с позиции тестировщика-джуна</p>
+    <p class="vacancy-title">Монтажник натяжных потолков</p>
+    <div class="links">
+      <a class="" href="https://praca.by/vacancy/747825/" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/16958e0f-489a-45d5-a3fd-82574cd75b78" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="57">
+    <p class="meta">#57 · q27</p>
+    <p class="query">Какие вакансии близки к поддержке пользователей, но требуют на один навык больше</p>
+    <p class="vacancy-title">Инженер технической поддержки VIP-пользователей</p>
+    <div class="links">
+      <a class="" href="https://career.habr.com/vacancies/1000168475" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/624acb67-2996-48d7-9b87-32cb08a9536b" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="58">
+    <p class="meta">#58 · q28</p>
+    <p class="query">После стажировки в маркетинге куда логично идти дальше</p>
+    <p class="vacancy-title">Начинающий специалист / стажер в отдел IT-менеджеров</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/138853757" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/5309e92a-500e-4bb6-ab7f-e19893fbdb08" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="59">
+    <p class="meta">#59 · q29</p>
+    <p class="query">Что учить, если сейчас я бариста и хочу в офис</p>
+    <p class="vacancy-title">Бариста</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139543571" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/542a116f-2560-4824-9591-60445dc42444" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="60">
+    <p class="meta">#60 · q30</p>
+    <p class="query">Куда расти джуну на Python в Минске</p>
+    <p class="vacancy-title">Системный Администратор Linux/ DevOps</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139352903" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/a3937006-adf9-422a-b383-0eeaa27faca1" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="61">
+    <p class="meta">#61 · q01</p>
+    <p class="query">Студент без опыта, ПВЗ Wildberries или Ozon, на месте работодателя</p>
+    <p class="vacancy-title">Бухгалтер по работе с маркетплейсами (e-commerce)</p>
+    <div class="links">
+      <a class="" href="https://career.habr.com/vacancies/1000170291" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/e037ce35-9839-4321-9ba9-9532b8187f6d" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="62">
+    <p class="meta">#62 · q02</p>
+    <p class="query">Стажировка или junior в интернет-маркетинге, digital</p>
+    <p class="vacancy-title">Digital Project Manager</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139137946" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/8a3e76d7-540b-4ed6-a594-2903dc26f0c1" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="63">
+    <p class="meta">#63 · q03</p>
+    <p class="query">Бариста или работа в кофейне, без опыта</p>
+    <p class="vacancy-title">Бариста</p>
+    <div class="links">
+      <a class="" href="https://praca.by/vacancy/744544/" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/65be4ced-f81b-4774-834c-009aef9519d4" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="64">
+    <p class="meta">#64 · q04</p>
+    <p class="query">Кладовщик 2 на 2, вечерние или ночные смены, на месте работодателя</p>
+    <p class="vacancy-title">Кладовщик/ специалист по приёмке товара</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/134679443" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/891aa2c0-404f-4212-a2d3-06f004f683d6" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="65">
+    <p class="meta">#65 · q05</p>
+    <p class="query">Комплектовщик или сортировщик на складе, ночные смены</p>
+    <p class="vacancy-title">Оператор склада, упаковщик, фасовщик</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139549620" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/a914eb80-6a06-46d4-921f-1cd3f2c01a8d" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="66">
+    <p class="meta">#66 · q06</p>
+    <p class="query">Логист, экспедитор или менеджер по логистике, график 5 на 2</p>
+    <p class="vacancy-title">Менеджер по продажам и работе с клиентами в международной логистике</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139725887" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/475f783f-40f8-4ea6-8e1e-f87d76dd1364" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="67">
+    <p class="meta">#67 · q07</p>
+    <p class="query">Подработка продавцом в магазине, частичная занятость</p>
+    <p class="vacancy-title">Уборщик помещений (ул. Тимирязева/ул. Игнатенко/ПОДРАБОТКА)</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/138508282" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/460d8db2-1b51-4514-bb37-fb3fc238726b" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="68">
+    <p class="meta">#68 · q08</p>
+    <p class="query">Удалённая работа support или help desk specialist</p>
+    <p class="vacancy-title">Technical Support Specialist</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139763621" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/122ab3fc-065c-4fb9-ba99-bad829a3edb8" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="69">
+    <p class="meta">#69 · q09</p>
+    <p class="query">Программист 1C, удалённо, полная занятость</p>
+    <p class="vacancy-title">Менеджер по продажам</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139194172" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/1c2ab1d6-ef64-4949-9c60-5353807a4dd6" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="70">
+    <p class="meta">#70 · q10</p>
+    <p class="query">Официант или повар без опыта, сменный график</p>
+    <p class="vacancy-title">Повар-пиццер без опыта (Минск)</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139560483" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/527ddd3e-0bf6-4550-a9e3-29658361c5c9" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="71">
+    <p class="meta">#71 · q11</p>
+    <p class="query">Водитель категории В, разъездной формат и доставка</p>
+    <p class="vacancy-title">Водитель категории С</p>
+    <div class="links">
+      <a class="" href="https://praca.by/vacancy/745924/" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/ad9c9c84-3a8f-41b3-b081-1757acd0dde4" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="72">
+    <p class="meta">#72 · q12</p>
+    <p class="query">Стартовая роль в подборе персонала, IT-сфера, стажировка или junior</p>
+    <p class="vacancy-title">Специалист по подбору персонала</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139208149" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/cf0e27b7-93cd-4c31-9a90-0710ace4bc62" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="73">
+    <p class="meta">#73 · q13</p>
+    <p class="query">Удалённый ассистент интернет-маркетолога, контент и аналитика</p>
+    <p class="vacancy-title">Начинающий специалист / стажер в отдел IT-менеджеров</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/138853757" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/5309e92a-500e-4bb6-ab7f-e19893fbdb08" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="74">
+    <p class="meta">#74 · q14</p>
+    <p class="query">Мерчендайзер или торговый представитель, разъездной характер</p>
+    <p class="vacancy-title">Sales Representative / Торговый представитель (МДФ, ХДФ, ДСП, ЛДСП, фанера)</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139943845" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/4e15ee18-f0bc-4379-9f73-dafa4252399b" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="75">
+    <p class="meta">#75 · q15</p>
+    <p class="query">Кондитер или помощник кондитера, сменный график, десерты</p>
+    <p class="vacancy-title">Кондитер</p>
+    <div class="links">
+      <a class="" href="https://gsz.gov.by/registration/vacancy/b74aefce-38a4-44cf-a98c-b1af62f0717c/" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/c58ee88a-4ffa-43c5-8ef4-e1aadcfeb065" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="76">
+    <p class="meta">#76 · q16</p>
+    <p class="query">ПВЗ Ozon или Wildberries, выдача посылок, приём заказов</p>
+    <p class="vacancy-title">Менеджер пункта выдачи заказов Wildberries (ПВЗ Валдберрис)</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139581003" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/2a462834-47f4-4689-ac6e-d4de0175a4ab" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="77">
+    <p class="meta">#77 · q17</p>
+    <p class="query">Нужна работа с к8с и докером</p>
+    <p class="vacancy-title">Мотокурьер, Гродно</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139854229" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/ad8e014f-9365-4956-bbae-d1a5841a4773" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="78">
+    <p class="meta">#78 · q18</p>
+    <p class="query">Ищу позицию: постгрес и тайпскрипт</p>
+    <p class="vacancy-title">Администратор зала игровых автоматов</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139733051" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/7e7921d2-7014-4bcc-934d-438c9fe14fcd" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="79">
+    <p class="meta">#79 · q19</p>
+    <p class="query">Хочу в js и реакт, можно удалённо</p>
+    <p class="vacancy-title">Бизнес-аналитик/Специалист по внедрению ПО</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139738857" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/2746b00f-9617-4b9d-9095-f16a250f56a9" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="80">
+    <p class="meta">#80 · q20</p>
+    <p class="query">Работа с питоном и джанго</p>
+    <p class="vacancy-title">Customer Support Specialist</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139157873" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/ab3745a9-aeaa-4191-b848-15e83dc83cfa" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="81">
+    <p class="meta">#81 · q21</p>
+    <p class="query">Хочу работать с данными, но чтобы это было связано с медициной</p>
+    <p class="vacancy-title">Менеджер по туризму</p>
+    <div class="links">
+      <a class="" href="https://praca.by/vacancy/736298/" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/2156f62f-99d0-4dfb-bd73-a515f9f4c43a" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="82">
+    <p class="meta">#82 · q22</p>
+    <p class="query">Нравится помогать людям и разбираться в технике, без названия должности</p>
+    <p class="vacancy-title">Продавец-консультант в магазин товаров для новорожденных</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139660712" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/9103e81c-04ef-4744-a72f-5aa2a3a8a631" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="83">
+    <p class="meta">#83 · q23</p>
+    <p class="query">Хочу что-то спокойное с цифрами и таблицами, можно из дома</p>
+    <p class="vacancy-title">Офис-менеджер (0.5 ставки)</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139546860" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/08fa6b25-3ac8-4d57-a907-1e1a24896be1" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="84">
+    <p class="meta">#84 · q24</p>
+    <p class="query">Интересно собирать компьютеры и объяснять это другим</p>
+    <p class="vacancy-title">Художник-педагог</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139737411" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/8af1be99-2215-46db-9331-fd6ba90774a7" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="85">
+    <p class="meta">#85 · q25</p>
+    <p class="query">Хочу быть рядом с едой, но не стоять у плиты весь день</p>
+    <p class="vacancy-title">Курьер в Яндекс еду</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139725391" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/6c91582a-4ca3-4694-9e4e-9ae5c79c6aec" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="86">
+    <p class="meta">#86 · q26</p>
+    <p class="query">Куда можно вырасти с позиции тестировщика-джуна</p>
+    <p class="vacancy-title">Backend-разработчик BItrix/PHP (cтажер)</p>
+    <div class="links">
+      <a class="" href="https://career.habr.com/vacancies/1000168358" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/1787de65-8638-4da7-bd9e-88ce968ede5d" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="87">
+    <p class="meta">#87 · q27</p>
+    <p class="query">Какие вакансии близки к поддержке пользователей, но требуют на один навык больше</p>
+    <p class="vacancy-title">Ведущий инженер Linux ( г. Колпино)</p>
+    <div class="links">
+      <a class="" href="https://career.habr.com/vacancies/1000167254" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/daba4035-9473-4eb1-ae03-3a4645a78577" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="88">
+    <p class="meta">#88 · q28</p>
+    <p class="query">После стажировки в маркетинге куда логично идти дальше</p>
+    <p class="vacancy-title">QA Manual Trainee</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139249198" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/531741f4-393b-4262-9628-66306e1936cc" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="89">
+    <p class="meta">#89 · q29</p>
+    <p class="query">Что учить, если сейчас я бариста и хочу в офис</p>
+    <p class="vacancy-title">Бариста</p>
+    <div class="links">
+      <a class="" href="https://praca.by/vacancy/748178/" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/1a0f2eb0-db98-45f7-a8be-c835696635df" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="90">
+    <p class="meta">#90 · q30</p>
+    <p class="query">Куда расти джуну на Python в Минске</p>
+    <p class="vacancy-title">Python Developer Lead</p>
+    <div class="links">
+      <a class="" href="https://career.habr.com/vacancies/1000168764" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/b46b1bd7-afbb-4ff3-b1d5-5535f5b93e69" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="91">
+    <p class="meta">#91 · q01</p>
+    <p class="query">Студент без опыта, ПВЗ Wildberries или Ozon, на месте работодателя</p>
+    <p class="vacancy-title">Менеджер по продажам</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139688138" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/1d151ac6-9524-4ba3-8636-9c59962bd904" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="92">
+    <p class="meta">#92 · q02</p>
+    <p class="query">Стажировка или junior в интернет-маркетинге, digital</p>
+    <p class="vacancy-title">Менеджер проектов</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139154685" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/c640377c-82e6-494b-abc6-03831a0109ca" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="93">
+    <p class="meta">#93 · q03</p>
+    <p class="query">Бариста или работа в кофейне, без опыта</p>
+    <p class="vacancy-title">Бариста / Старший бариста</p>
+    <div class="links">
+      <a class="" href="https://praca.by/vacancy/745182/" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/8fa39897-c7c8-4420-ab7d-2cf35cef76a3" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="94">
+    <p class="meta">#94 · q04</p>
+    <p class="query">Кладовщик 2 на 2, вечерние или ночные смены, на месте работодателя</p>
+    <p class="vacancy-title">Кладовщик (складской комплекс)</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/133268956" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/7193fbbc-ab78-4c93-8698-59cbeba901b0" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="95">
+    <p class="meta">#95 · q05</p>
+    <p class="query">Комплектовщик или сортировщик на складе, ночные смены</p>
+    <p class="vacancy-title">Сканировщик / сканировщица на склад ОЗОН</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139727680" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/6f7db2c4-6829-4651-b0ca-5f14a71ab764" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="96">
+    <p class="meta">#96 · q06</p>
+    <p class="query">Логист, экспедитор или менеджер по логистике, график 5 на 2</p>
+    <p class="vacancy-title">HR Specialist/Generalist/Manager (Менеджер/Специалист по управлению персоналом)</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/138836527" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/dae46af6-e277-4fef-8b62-59312b07d0af" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="97">
+    <p class="meta">#97 · q07</p>
+    <p class="query">Подработка продавцом в магазине, частичная занятость</p>
+    <p class="vacancy-title">Кассир COLIN`S 0,5 (Green City)</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139706169" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/34f46f8b-7023-433c-b6cf-8e87e5aaca98" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="98">
+    <p class="meta">#98 · q08</p>
+    <p class="query">Удалённая работа support или help desk specialist</p>
+    <p class="vacancy-title">L2 Support Specialist / Специалист поддержки L2</p>
+    <div class="links">
+      <a class="" href="https://career.habr.com/vacancies/1000169676" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/3497c45f-2e23-4740-b193-3cde74a18ea8" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="99">
+    <p class="meta">#99 · q09</p>
+    <p class="query">Программист 1C, удалённо, полная занятость</p>
+    <p class="vacancy-title">1С Аналитик (Офис, Краснодар)</p>
+    <div class="links">
+      <a class="" href="https://career.habr.com/vacancies/1000169653" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/507d8a61-1b29-424a-9f30-33afd46d98bb" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+<article data-order="100">
+    <p class="meta">#100 · q10</p>
+    <p class="query">Официант или повар без опыта, сменный график</p>
+    <p class="vacancy-title">Официант, Nunu bistro</p>
+    <div class="links">
+      <a class="" href="https://rabota.by/vacancy/139792953" target="_blank" rel="noopener">Оригинал вакансии</a>
+      <a class="secondary" href="http://127.0.0.1:4000/api/v1/vacancies/04da1fb6-04a6-4111-a992-cafbcd9d4b1f" target="_blank" rel="noopener">Карточка Hira (JSON)</a>
+    </div>
+    <fieldset>
+      <legend>Оценка</legend>
+      <div class="grades">
+        <label><input type="radio" value="0" /><span>0</span></label><label><input type="radio" value="1" /><span>1</span></label><label><input type="radio" value="2" /><span>2</span></label><label><input type="radio" value="3" /><span>3</span></label>
+      </div>
+    </fieldset>
+  </article>
+  </main>
+  <footer>
+    <button type="button" id="download">Скачать qrels.json</button>
+    <button type="button" class="secondary" id="jump-next">К следующей без оценки</button>
+  </footer>
+  <script type="application/json" id="qrels-shell">{"version":1,"scale":[0,1,2,3],"note":"Safari: откройте benchmark/qrels-labeling.html. JSON: grade 0–3. Обновить: npm run eval:qrels-init. Eval пропускает grade: null.","judgments":[{"order":1,"queryId":"q01","queryText":"Студент без опыта, ПВЗ Wildberries или Ozon, на месте работодателя","vacancyId":"e5c24b0c-0fd2-41ae-ba2c-ce6aa7ed2bb9","vacancyTitle":"Сотрудник на ozon и wildberries","sourceUrl":"https://rabota.by/vacancy/134712845","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/e5c24b0c-0fd2-41ae-ba2c-ce6aa7ed2bb9","grade":null},{"order":2,"queryId":"q02","queryText":"Стажировка или junior в интернет-маркетинге, digital","vacancyId":"5309e92a-500e-4bb6-ab7f-e19893fbdb08","vacancyTitle":"Начинающий специалист / стажер в отдел IT-менеджеров","sourceUrl":"https://rabota.by/vacancy/138853757","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/5309e92a-500e-4bb6-ab7f-e19893fbdb08","grade":null},{"order":3,"queryId":"q03","queryText":"Бариста или работа в кофейне, без опыта","vacancyId":"0bf16f86-e3f9-4dae-8724-1c3533ffe9c2","vacancyTitle":"Бариста","sourceUrl":"https://rabota.by/vacancy/139033533","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/0bf16f86-e3f9-4dae-8724-1c3533ffe9c2","grade":null},{"order":4,"queryId":"q04","queryText":"Кладовщик 2 на 2, вечерние или ночные смены, на месте работодателя","vacancyId":"c5dcade1-3434-4374-afce-dca85cf6af6a","vacancyTitle":"Кладовщик-комплектовщик Emall","sourceUrl":"https://rabota.by/vacancy/136066390","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/c5dcade1-3434-4374-afce-dca85cf6af6a","grade":null},{"order":5,"queryId":"q05","queryText":"Комплектовщик или сортировщик на складе, ночные смены","vacancyId":"b0a92b9c-1b94-49ce-810f-ab3227d5b58d","vacancyTitle":"Комплектовщик на склад","sourceUrl":"https://rabota.by/vacancy/138291929","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/b0a92b9c-1b94-49ce-810f-ab3227d5b58d","grade":null},{"order":6,"queryId":"q06","queryText":"Логист, экспедитор или менеджер по логистике, график 5 на 2","vacancyId":"a362e054-8bc1-4ac4-affd-42565827660a","vacancyTitle":"Менеджер по транспортной логистике","sourceUrl":"https://www.linkedin.com/jobs/view/4489721852","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/a362e054-8bc1-4ac4-affd-42565827660a","grade":null},{"order":7,"queryId":"q07","queryText":"Подработка продавцом в магазине, частичная занятость","vacancyId":"0bd2ccc3-7880-4073-8f8d-75b3f4612477","vacancyTitle":"Продавец (частичная занятость) (Минск)","sourceUrl":"https://rabota.by/vacancy/138001062","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/0bd2ccc3-7880-4073-8f8d-75b3f4612477","grade":null},{"order":8,"queryId":"q08","queryText":"Удалённая работа support или help desk specialist","vacancyId":"a77cc925-63bc-4b34-8008-c5661721b859","vacancyTitle":"Специалист Help Desk","sourceUrl":"https://rabota.by/vacancy/139883106","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/a77cc925-63bc-4b34-8008-c5661721b859","grade":null},{"order":9,"queryId":"q09","queryText":"Программист 1C, удалённо, полная занятость","vacancyId":"3b271a17-90f3-439a-9e34-947495784f54","vacancyTitle":"Инженер-программист","sourceUrl":"https://rabota.by/vacancy/139543567","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/3b271a17-90f3-439a-9e34-947495784f54","grade":null},{"order":10,"queryId":"q10","queryText":"Официант или повар без опыта, сменный график","vacancyId":"56039b57-e524-43c6-8de8-af5389c6ef2b","vacancyTitle":"Кассир","sourceUrl":"https://rabota.by/vacancy/139481343","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/56039b57-e524-43c6-8de8-af5389c6ef2b","grade":null},{"order":11,"queryId":"q11","queryText":"Водитель категории В, разъездной формат и доставка","vacancyId":"e8c75a3a-ebf7-40be-b4dc-1415331adabf","vacancyTitle":"Водитель автомобиля категории В, С, D, Е","sourceUrl":"https://rabota.by/vacancy/136915814","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/e8c75a3a-ebf7-40be-b4dc-1415331adabf","grade":null},{"order":12,"queryId":"q12","queryText":"Стартовая роль в подборе персонала, IT-сфера, стажировка или junior","vacancyId":"a816c771-c573-490d-877a-9f9f82c05750","vacancyTitle":"Руководитель отдела подбора персонала (аутсорсинг/массовый подбор)","sourceUrl":"https://rabota.by/vacancy/139604464","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/a816c771-c573-490d-877a-9f9f82c05750","grade":null},{"order":13,"queryId":"q13","queryText":"Удалённый ассистент интернет-маркетолога, контент и аналитика","vacancyId":"777077af-8eec-4274-a987-ecbffa728710","vacancyTitle":"Интернет-маркетолог (автозапчасти)","sourceUrl":"https://career.habr.com/vacancies/1000170197","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/777077af-8eec-4274-a987-ecbffa728710","grade":null},{"order":14,"queryId":"q14","queryText":"Мерчендайзер или торговый представитель, разъездной характер","vacancyId":"8ba4caed-ed9f-4265-81ef-ea3762ab0e82","vacancyTitle":"Мерчендайзер","sourceUrl":"https://praca.by/vacancy/744267/","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/8ba4caed-ed9f-4265-81ef-ea3762ab0e82","grade":null},{"order":15,"queryId":"q15","queryText":"Кондитер или помощник кондитера, сменный график, десерты","vacancyId":"76715261-389d-41d8-b229-3ce4c6d89658","vacancyTitle":"Помощник кондитера/кондитер","sourceUrl":"https://rabota.by/vacancy/139445449","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/76715261-389d-41d8-b229-3ce4c6d89658","grade":null},{"order":16,"queryId":"q16","queryText":"ПВЗ Ozon или Wildberries, выдача посылок, приём заказов","vacancyId":"308483bc-ca70-47c0-a961-9f2c7a653d6d","vacancyTitle":"Менеджер пункта выдачи заказов Wildberries (ПВЗ Валдберрис)","sourceUrl":"https://rabota.by/vacancy/139882840","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/308483bc-ca70-47c0-a961-9f2c7a653d6d","grade":null},{"order":17,"queryId":"q17","queryText":"Нужна работа с к8с и докером","vacancyId":"9d9a4ef7-ed64-4b34-b616-b8eefd7372d2","vacancyTitle":"Менеджер по работе с клиентами","sourceUrl":"https://rabota.by/vacancy/139579999","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/9d9a4ef7-ed64-4b34-b616-b8eefd7372d2","grade":null},{"order":18,"queryId":"q18","queryText":"Ищу позицию: постгрес и тайпскрипт","vacancyId":"1b567151-ad1f-4998-812b-cd0f4cb7a3ef","vacancyTitle":"Ведущий менеджер по продажам B2B","sourceUrl":"https://rabota.by/vacancy/139674106","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/1b567151-ad1f-4998-812b-cd0f4cb7a3ef","grade":null},{"order":19,"queryId":"q19","queryText":"Хочу в js и реакт, можно удалённо","vacancyId":"d1b4d668-c15f-45da-9d86-7bcc493c75cf","vacancyTitle":"Системный администратор с функцией DevOps","sourceUrl":"https://career.habr.com/vacancies/1000168773","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/d1b4d668-c15f-45da-9d86-7bcc493c75cf","grade":null},{"order":20,"queryId":"q20","queryText":"Работа с питоном и джанго","vacancyId":"f795c44b-65d4-4836-a7df-2215363c8c91","vacancyTitle":"Trainee Data Engineer","sourceUrl":"https://rabota.by/vacancy/139660468","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/f795c44b-65d4-4836-a7df-2215363c8c91","grade":null},{"order":21,"queryId":"q21","queryText":"Хочу работать с данными, но чтобы это было связано с медициной","vacancyId":"d432aec4-9225-4513-99d0-2b9c75d60ad8","vacancyTitle":"Комплектовщик","sourceUrl":"https://rabota.by/vacancy/139571928","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/d432aec4-9225-4513-99d0-2b9c75d60ad8","grade":null},{"order":22,"queryId":"q22","queryText":"Нравится помогать людям и разбираться в технике, без названия должности","vacancyId":"3b4f4aaa-278e-40c9-8c62-f0df749a6cf4","vacancyTitle":"Младший системный администратор","sourceUrl":"https://rabota.by/vacancy/137714449","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/3b4f4aaa-278e-40c9-8c62-f0df749a6cf4","grade":null},{"order":23,"queryId":"q23","queryText":"Хочу что-то спокойное с цифрами и таблицами, можно из дома","vacancyId":"32d1d0c2-7620-4182-a95e-ee35adeda0b0","vacancyTitle":"Менеджер по продажам туров","sourceUrl":"https://rabota.by/vacancy/139730797","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/32d1d0c2-7620-4182-a95e-ee35adeda0b0","grade":null},{"order":24,"queryId":"q24","queryText":"Интересно собирать компьютеры и объяснять это другим","vacancyId":"898c0fdb-e46d-4034-ad3a-3df1d94328af","vacancyTitle":"Руководителя-практика для отдела маркетинга","sourceUrl":"https://career.habr.com/vacancies/1000169632","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/898c0fdb-e46d-4034-ad3a-3df1d94328af","grade":null},{"order":25,"queryId":"q25","queryText":"Хочу быть рядом с едой, но не стоять у плиты весь день","vacancyId":"21e9de08-a481-4b8f-9d44-54371826903a","vacancyTitle":"Курьер в яндекс еду","sourceUrl":"https://rabota.by/vacancy/139819348","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/21e9de08-a481-4b8f-9d44-54371826903a","grade":null},{"order":26,"queryId":"q26","queryText":"Куда можно вырасти с позиции тестировщика-джуна","vacancyId":"ba006236-0a5d-41ab-8f2c-87e3145993cb","vacancyTitle":"Системный аналитик","sourceUrl":"https://career.habr.com/vacancies/1000168625","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/ba006236-0a5d-41ab-8f2c-87e3145993cb","grade":null},{"order":27,"queryId":"q27","queryText":"Какие вакансии близки к поддержке пользователей, но требуют на один навык больше","vacancyId":"7081d6a3-860c-4b95-a2ad-cf7d3d9cdfec","vacancyTitle":"Помощник Главного инженера проекта (ГИПа)","sourceUrl":"https://rabota.by/vacancy/139726557","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/7081d6a3-860c-4b95-a2ad-cf7d3d9cdfec","grade":null},{"order":28,"queryId":"q28","queryText":"После стажировки в маркетинге куда логично идти дальше","vacancyId":"8efa8bd5-c70b-4f98-915f-d588eba497bc","vacancyTitle":"Стажер / начинающий специалист (помощник менеджера по продажам)","sourceUrl":"https://rabota.by/vacancy/139516162","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/8efa8bd5-c70b-4f98-915f-d588eba497bc","grade":null},{"order":29,"queryId":"q29","queryText":"Что учить, если сейчас я бариста и хочу в офис","vacancyId":"09b3c620-fa01-499b-b8ba-617d1b9fdd74","vacancyTitle":"Бариста","sourceUrl":"https://praca.by/vacancy/737776/","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/09b3c620-fa01-499b-b8ba-617d1b9fdd74","grade":null},{"order":30,"queryId":"q30","queryText":"Куда расти джуну на Python в Минске","vacancyId":"f3402941-ede6-41e3-98e4-6492a248d462","vacancyTitle":"AQA Тестировщик (Python)","sourceUrl":"https://career.habr.com/vacancies/1000168633","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/f3402941-ede6-41e3-98e4-6492a248d462","grade":null},{"order":31,"queryId":"q01","queryText":"Студент без опыта, ПВЗ Wildberries или Ozon, на месте работодателя","vacancyId":"f378e272-7d98-4010-a206-418e11ff6466","vacancyTitle":"Водитель","sourceUrl":"https://rabota.by/vacancy/139577130","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/f378e272-7d98-4010-a206-418e11ff6466","grade":null},{"order":32,"queryId":"q02","queryText":"Стажировка или junior в интернет-маркетинге, digital","vacancyId":"c7997af9-b9b3-402e-916c-6cf2a9de6b0f","vacancyTitle":"Маркетолог","sourceUrl":"https://praca.by/vacancy/748037/","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/c7997af9-b9b3-402e-916c-6cf2a9de6b0f","grade":null},{"order":33,"queryId":"q03","queryText":"Бариста или работа в кофейне, без опыта","vacancyId":"8b4f21ed-40c3-4eb1-8b4f-71bd384a1cfa","vacancyTitle":"Бариста","sourceUrl":"https://praca.by/vacancy/744551/","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/8b4f21ed-40c3-4eb1-8b4f-71bd384a1cfa","grade":null},{"order":34,"queryId":"q04","queryText":"Кладовщик 2 на 2, вечерние или ночные смены, на месте работодателя","vacancyId":"d8fcc204-56e7-4658-b74f-23d925dc9ed5","vacancyTitle":"Кладовщик по размещению товара","sourceUrl":"https://rabota.by/vacancy/137854032","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/d8fcc204-56e7-4658-b74f-23d925dc9ed5","grade":null},{"order":35,"queryId":"q05","queryText":"Комплектовщик или сортировщик на складе, ночные смены","vacancyId":"1be7ab13-f33e-4406-b028-4671231ff41a","vacancyTitle":"Комплектовщик на склад","sourceUrl":"https://rabota.by/vacancy/138516374","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/1be7ab13-f33e-4406-b028-4671231ff41a","grade":null},{"order":36,"queryId":"q06","queryText":"Логист, экспедитор или менеджер по логистике, график 5 на 2","vacancyId":"f68b36f0-92d4-46e3-ba55-a08f7ac5a678","vacancyTitle":"Логист-экспедитор","sourceUrl":"https://praca.by/vacancy/361299/","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/f68b36f0-92d4-46e3-ba55-a08f7ac5a678","grade":null},{"order":37,"queryId":"q07","queryText":"Подработка продавцом в магазине, частичная занятость","vacancyId":"39735684-62df-4e51-aaa9-e3ae0a94e001","vacancyTitle":"Продавец (частичная занятость) ( Гродно)","sourceUrl":"https://rabota.by/vacancy/138508272","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/39735684-62df-4e51-aaa9-e3ae0a94e001","grade":null},{"order":38,"queryId":"q08","queryText":"Удалённая работа support или help desk specialist","vacancyId":"6ee6fd4b-2f25-421e-8078-5fa6d3ffbc7b","vacancyTitle":"Support Specialist L1","sourceUrl":"https://rabota.by/vacancy/139462031","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/6ee6fd4b-2f25-421e-8078-5fa6d3ffbc7b","grade":null},{"order":39,"queryId":"q09","queryText":"Программист 1C, удалённо, полная занятость","vacancyId":"f6fc789f-265d-4baa-b035-d7c69b6f153d","vacancyTitle":"Бизнес - аналитик 1С","sourceUrl":"https://career.habr.com/vacancies/1000168182","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/f6fc789f-265d-4baa-b035-d7c69b6f153d","grade":null},{"order":40,"queryId":"q10","queryText":"Официант или повар без опыта, сменный график","vacancyId":"f6fe17b3-bf0c-46bf-8d62-aa100ccc2cac","vacancyTitle":"Сотрудник ресторана быстрого питания (без опыта)","sourceUrl":"https://rabota.by/vacancy/139508887","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/f6fe17b3-bf0c-46bf-8d62-aa100ccc2cac","grade":null},{"order":41,"queryId":"q11","queryText":"Водитель категории В, разъездной формат и доставка","vacancyId":"a65967ba-25f6-4577-a662-79d163203919","vacancyTitle":"Водитель-курьер на своем автомобиле","sourceUrl":"https://rabota.by/vacancy/139803983","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/a65967ba-25f6-4577-a662-79d163203919","grade":null},{"order":42,"queryId":"q12","queryText":"Стартовая роль в подборе персонала, IT-сфера, стажировка или junior","vacancyId":"e8e4c16c-6d0a-4e88-ae6e-109660ef03ef","vacancyTitle":"Менеджер по подбору персонала","sourceUrl":"https://praca.by/vacancy/748621/","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/e8e4c16c-6d0a-4e88-ae6e-109660ef03ef","grade":null},{"order":43,"queryId":"q13","queryText":"Удалённый ассистент интернет-маркетолога, контент и аналитика","vacancyId":"8e90895a-d08c-4959-baf7-f79a62a3bcaa","vacancyTitle":"Маркетолог","sourceUrl":"https://rabota.by/vacancy/139787935","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/8e90895a-d08c-4959-baf7-f79a62a3bcaa","grade":null},{"order":44,"queryId":"q14","queryText":"Мерчендайзер или торговый представитель, разъездной характер","vacancyId":"c6bde7ed-d87b-491b-b270-345230af963e","vacancyTitle":"Sales Representative / Торговый представитель (МДФ, ХДФ, ДСП, ЛДСП, напольные покрытия)","sourceUrl":"https://rabota.by/vacancy/139280739","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/c6bde7ed-d87b-491b-b270-345230af963e","grade":null},{"order":45,"queryId":"q15","queryText":"Кондитер или помощник кондитера, сменный график, десерты","vacancyId":"076de5ba-611a-4c40-98b0-c71a01db640a","vacancyTitle":"Кондитер","sourceUrl":"https://gsz.gov.by/registration/vacancy/41017035-ab79-4db1-baea-154dbad686cd/","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/076de5ba-611a-4c40-98b0-c71a01db640a","grade":null},{"order":46,"queryId":"q16","queryText":"ПВЗ Ozon или Wildberries, выдача посылок, приём заказов","vacancyId":"0b3d8906-bf3f-4eb5-9194-dbef0557cd68","vacancyTitle":"Менеджер пункта выдачи заказов Wildberries (ПВЗ Валдберрис)","sourceUrl":"https://rabota.by/vacancy/139734000","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/0b3d8906-bf3f-4eb5-9194-dbef0557cd68","grade":null},{"order":47,"queryId":"q17","queryText":"Нужна работа с к8с и докером","vacancyId":"a63db2c4-59db-4f41-86b6-0720299a4699","vacancyTitle":"Администратор проектов","sourceUrl":"https://rabota.by/vacancy/139012021","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/a63db2c4-59db-4f41-86b6-0720299a4699","grade":null},{"order":48,"queryId":"q18","queryText":"Ищу позицию: постгрес и тайпскрипт","vacancyId":"cc02dcf9-d943-4d3f-9c57-b8bf69430a41","vacancyTitle":"Менеджер по продажам вентиляционного оборудования","sourceUrl":"https://rabota.by/vacancy/139466492","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/cc02dcf9-d943-4d3f-9c57-b8bf69430a41","grade":null},{"order":49,"queryId":"q19","queryText":"Хочу в js и реакт, можно удалённо","vacancyId":"edd8b308-7a7b-4e7f-8c81-f70901c67954","vacancyTitle":"Техлид / Руководитель кросс-функциональной группы разработки","sourceUrl":"https://career.habr.com/vacancies/1000168090","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/edd8b308-7a7b-4e7f-8c81-f70901c67954","grade":null},{"order":50,"queryId":"q20","queryText":"Работа с питоном и джанго","vacancyId":"14db321d-e48d-43a8-9e71-d7ed638c4adb","vacancyTitle":"VIP Customer Support Specialist","sourceUrl":"https://rabota.by/vacancy/139379446","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/14db321d-e48d-43a8-9e71-d7ed638c4adb","grade":null},{"order":51,"queryId":"q21","queryText":"Хочу работать с данными, но чтобы это было связано с медициной","vacancyId":"bffb70e3-0d0f-4ae9-9cf3-06aaa74781f9","vacancyTitle":"Руководитель отдела продаж","sourceUrl":"https://rabota.by/vacancy/139798974","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/bffb70e3-0d0f-4ae9-9cf3-06aaa74781f9","grade":null},{"order":52,"queryId":"q22","queryText":"Нравится помогать людям и разбираться в технике, без названия должности","vacancyId":"4103d9a2-c719-4229-a87c-d88c54afe09b","vacancyTitle":"Продавец-консультант профессиональной косметики (пр. Независимости, 154, ТЦ \"Корона\")","sourceUrl":"https://rabota.by/vacancy/132964293","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/4103d9a2-c719-4229-a87c-d88c54afe09b","grade":null},{"order":53,"queryId":"q23","queryText":"Хочу что-то спокойное с цифрами и таблицами, можно из дома","vacancyId":"714008d8-6c2b-4c58-8f77-bca214410302","vacancyTitle":"Менеджер по туризму","sourceUrl":"https://rabota.by/vacancy/139765843","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/714008d8-6c2b-4c58-8f77-bca214410302","grade":null},{"order":54,"queryId":"q24","queryText":"Интересно собирать компьютеры и объяснять это другим","vacancyId":"3b4f4aaa-278e-40c9-8c62-f0df749a6cf4","vacancyTitle":"Младший системный администратор","sourceUrl":"https://rabota.by/vacancy/137714449","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/3b4f4aaa-278e-40c9-8c62-f0df749a6cf4","grade":null},{"order":55,"queryId":"q25","queryText":"Хочу быть рядом с едой, но не стоять у плиты весь день","vacancyId":"9dfb057c-432e-47ee-a59b-c0a00148cc3a","vacancyTitle":"Пеший курьер (Экспресс доставки)","sourceUrl":"https://rabota.by/vacancy/138809187","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/9dfb057c-432e-47ee-a59b-c0a00148cc3a","grade":null},{"order":56,"queryId":"q26","queryText":"Куда можно вырасти с позиции тестировщика-джуна","vacancyId":"16958e0f-489a-45d5-a3fd-82574cd75b78","vacancyTitle":"Монтажник натяжных потолков","sourceUrl":"https://praca.by/vacancy/747825/","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/16958e0f-489a-45d5-a3fd-82574cd75b78","grade":null},{"order":57,"queryId":"q27","queryText":"Какие вакансии близки к поддержке пользователей, но требуют на один навык больше","vacancyId":"624acb67-2996-48d7-9b87-32cb08a9536b","vacancyTitle":"Инженер технической поддержки VIP-пользователей","sourceUrl":"https://career.habr.com/vacancies/1000168475","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/624acb67-2996-48d7-9b87-32cb08a9536b","grade":null},{"order":58,"queryId":"q28","queryText":"После стажировки в маркетинге куда логично идти дальше","vacancyId":"5309e92a-500e-4bb6-ab7f-e19893fbdb08","vacancyTitle":"Начинающий специалист / стажер в отдел IT-менеджеров","sourceUrl":"https://rabota.by/vacancy/138853757","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/5309e92a-500e-4bb6-ab7f-e19893fbdb08","grade":null},{"order":59,"queryId":"q29","queryText":"Что учить, если сейчас я бариста и хочу в офис","vacancyId":"542a116f-2560-4824-9591-60445dc42444","vacancyTitle":"Бариста","sourceUrl":"https://rabota.by/vacancy/139543571","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/542a116f-2560-4824-9591-60445dc42444","grade":null},{"order":60,"queryId":"q30","queryText":"Куда расти джуну на Python в Минске","vacancyId":"a3937006-adf9-422a-b383-0eeaa27faca1","vacancyTitle":"Системный Администратор Linux/ DevOps","sourceUrl":"https://rabota.by/vacancy/139352903","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/a3937006-adf9-422a-b383-0eeaa27faca1","grade":null},{"order":61,"queryId":"q01","queryText":"Студент без опыта, ПВЗ Wildberries или Ozon, на месте работодателя","vacancyId":"e037ce35-9839-4321-9ba9-9532b8187f6d","vacancyTitle":"Бухгалтер по работе с маркетплейсами (e-commerce)","sourceUrl":"https://career.habr.com/vacancies/1000170291","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/e037ce35-9839-4321-9ba9-9532b8187f6d","grade":null},{"order":62,"queryId":"q02","queryText":"Стажировка или junior в интернет-маркетинге, digital","vacancyId":"8a3e76d7-540b-4ed6-a594-2903dc26f0c1","vacancyTitle":"Digital Project Manager","sourceUrl":"https://rabota.by/vacancy/139137946","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/8a3e76d7-540b-4ed6-a594-2903dc26f0c1","grade":null},{"order":63,"queryId":"q03","queryText":"Бариста или работа в кофейне, без опыта","vacancyId":"65be4ced-f81b-4774-834c-009aef9519d4","vacancyTitle":"Бариста","sourceUrl":"https://praca.by/vacancy/744544/","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/65be4ced-f81b-4774-834c-009aef9519d4","grade":null},{"order":64,"queryId":"q04","queryText":"Кладовщик 2 на 2, вечерние или ночные смены, на месте работодателя","vacancyId":"891aa2c0-404f-4212-a2d3-06f004f683d6","vacancyTitle":"Кладовщик/ специалист по приёмке товара","sourceUrl":"https://rabota.by/vacancy/134679443","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/891aa2c0-404f-4212-a2d3-06f004f683d6","grade":null},{"order":65,"queryId":"q05","queryText":"Комплектовщик или сортировщик на складе, ночные смены","vacancyId":"a914eb80-6a06-46d4-921f-1cd3f2c01a8d","vacancyTitle":"Оператор склада, упаковщик, фасовщик","sourceUrl":"https://rabota.by/vacancy/139549620","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/a914eb80-6a06-46d4-921f-1cd3f2c01a8d","grade":null},{"order":66,"queryId":"q06","queryText":"Логист, экспедитор или менеджер по логистике, график 5 на 2","vacancyId":"475f783f-40f8-4ea6-8e1e-f87d76dd1364","vacancyTitle":"Менеджер по продажам и работе с клиентами в международной логистике","sourceUrl":"https://rabota.by/vacancy/139725887","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/475f783f-40f8-4ea6-8e1e-f87d76dd1364","grade":null},{"order":67,"queryId":"q07","queryText":"Подработка продавцом в магазине, частичная занятость","vacancyId":"460d8db2-1b51-4514-bb37-fb3fc238726b","vacancyTitle":"Уборщик помещений (ул. Тимирязева/ул. Игнатенко/ПОДРАБОТКА)","sourceUrl":"https://rabota.by/vacancy/138508282","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/460d8db2-1b51-4514-bb37-fb3fc238726b","grade":null},{"order":68,"queryId":"q08","queryText":"Удалённая работа support или help desk specialist","vacancyId":"122ab3fc-065c-4fb9-ba99-bad829a3edb8","vacancyTitle":"Technical Support Specialist","sourceUrl":"https://rabota.by/vacancy/139763621","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/122ab3fc-065c-4fb9-ba99-bad829a3edb8","grade":null},{"order":69,"queryId":"q09","queryText":"Программист 1C, удалённо, полная занятость","vacancyId":"1c2ab1d6-ef64-4949-9c60-5353807a4dd6","vacancyTitle":"Менеджер по продажам","sourceUrl":"https://rabota.by/vacancy/139194172","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/1c2ab1d6-ef64-4949-9c60-5353807a4dd6","grade":null},{"order":70,"queryId":"q10","queryText":"Официант или повар без опыта, сменный график","vacancyId":"527ddd3e-0bf6-4550-a9e3-29658361c5c9","vacancyTitle":"Повар-пиццер без опыта (Минск)","sourceUrl":"https://rabota.by/vacancy/139560483","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/527ddd3e-0bf6-4550-a9e3-29658361c5c9","grade":null},{"order":71,"queryId":"q11","queryText":"Водитель категории В, разъездной формат и доставка","vacancyId":"ad9c9c84-3a8f-41b3-b081-1757acd0dde4","vacancyTitle":"Водитель категории С","sourceUrl":"https://praca.by/vacancy/745924/","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/ad9c9c84-3a8f-41b3-b081-1757acd0dde4","grade":null},{"order":72,"queryId":"q12","queryText":"Стартовая роль в подборе персонала, IT-сфера, стажировка или junior","vacancyId":"cf0e27b7-93cd-4c31-9a90-0710ace4bc62","vacancyTitle":"Специалист по подбору персонала","sourceUrl":"https://rabota.by/vacancy/139208149","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/cf0e27b7-93cd-4c31-9a90-0710ace4bc62","grade":null},{"order":73,"queryId":"q13","queryText":"Удалённый ассистент интернет-маркетолога, контент и аналитика","vacancyId":"5309e92a-500e-4bb6-ab7f-e19893fbdb08","vacancyTitle":"Начинающий специалист / стажер в отдел IT-менеджеров","sourceUrl":"https://rabota.by/vacancy/138853757","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/5309e92a-500e-4bb6-ab7f-e19893fbdb08","grade":null},{"order":74,"queryId":"q14","queryText":"Мерчендайзер или торговый представитель, разъездной характер","vacancyId":"4e15ee18-f0bc-4379-9f73-dafa4252399b","vacancyTitle":"Sales Representative / Торговый представитель (МДФ, ХДФ, ДСП, ЛДСП, фанера)","sourceUrl":"https://rabota.by/vacancy/139943845","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/4e15ee18-f0bc-4379-9f73-dafa4252399b","grade":null},{"order":75,"queryId":"q15","queryText":"Кондитер или помощник кондитера, сменный график, десерты","vacancyId":"c58ee88a-4ffa-43c5-8ef4-e1aadcfeb065","vacancyTitle":"Кондитер","sourceUrl":"https://gsz.gov.by/registration/vacancy/b74aefce-38a4-44cf-a98c-b1af62f0717c/","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/c58ee88a-4ffa-43c5-8ef4-e1aadcfeb065","grade":null},{"order":76,"queryId":"q16","queryText":"ПВЗ Ozon или Wildberries, выдача посылок, приём заказов","vacancyId":"2a462834-47f4-4689-ac6e-d4de0175a4ab","vacancyTitle":"Менеджер пункта выдачи заказов Wildberries (ПВЗ Валдберрис)","sourceUrl":"https://rabota.by/vacancy/139581003","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/2a462834-47f4-4689-ac6e-d4de0175a4ab","grade":null},{"order":77,"queryId":"q17","queryText":"Нужна работа с к8с и докером","vacancyId":"ad8e014f-9365-4956-bbae-d1a5841a4773","vacancyTitle":"Мотокурьер, Гродно","sourceUrl":"https://rabota.by/vacancy/139854229","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/ad8e014f-9365-4956-bbae-d1a5841a4773","grade":null},{"order":78,"queryId":"q18","queryText":"Ищу позицию: постгрес и тайпскрипт","vacancyId":"7e7921d2-7014-4bcc-934d-438c9fe14fcd","vacancyTitle":"Администратор зала игровых автоматов","sourceUrl":"https://rabota.by/vacancy/139733051","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/7e7921d2-7014-4bcc-934d-438c9fe14fcd","grade":null},{"order":79,"queryId":"q19","queryText":"Хочу в js и реакт, можно удалённо","vacancyId":"2746b00f-9617-4b9d-9095-f16a250f56a9","vacancyTitle":"Бизнес-аналитик/Специалист по внедрению ПО","sourceUrl":"https://rabota.by/vacancy/139738857","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/2746b00f-9617-4b9d-9095-f16a250f56a9","grade":null},{"order":80,"queryId":"q20","queryText":"Работа с питоном и джанго","vacancyId":"ab3745a9-aeaa-4191-b848-15e83dc83cfa","vacancyTitle":"Customer Support Specialist","sourceUrl":"https://rabota.by/vacancy/139157873","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/ab3745a9-aeaa-4191-b848-15e83dc83cfa","grade":null},{"order":81,"queryId":"q21","queryText":"Хочу работать с данными, но чтобы это было связано с медициной","vacancyId":"2156f62f-99d0-4dfb-bd73-a515f9f4c43a","vacancyTitle":"Менеджер по туризму","sourceUrl":"https://praca.by/vacancy/736298/","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/2156f62f-99d0-4dfb-bd73-a515f9f4c43a","grade":null},{"order":82,"queryId":"q22","queryText":"Нравится помогать людям и разбираться в технике, без названия должности","vacancyId":"9103e81c-04ef-4744-a72f-5aa2a3a8a631","vacancyTitle":"Продавец-консультант в магазин товаров для новорожденных","sourceUrl":"https://rabota.by/vacancy/139660712","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/9103e81c-04ef-4744-a72f-5aa2a3a8a631","grade":null},{"order":83,"queryId":"q23","queryText":"Хочу что-то спокойное с цифрами и таблицами, можно из дома","vacancyId":"08fa6b25-3ac8-4d57-a907-1e1a24896be1","vacancyTitle":"Офис-менеджер (0.5 ставки)","sourceUrl":"https://rabota.by/vacancy/139546860","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/08fa6b25-3ac8-4d57-a907-1e1a24896be1","grade":null},{"order":84,"queryId":"q24","queryText":"Интересно собирать компьютеры и объяснять это другим","vacancyId":"8af1be99-2215-46db-9331-fd6ba90774a7","vacancyTitle":"Художник-педагог","sourceUrl":"https://rabota.by/vacancy/139737411","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/8af1be99-2215-46db-9331-fd6ba90774a7","grade":null},{"order":85,"queryId":"q25","queryText":"Хочу быть рядом с едой, но не стоять у плиты весь день","vacancyId":"6c91582a-4ca3-4694-9e4e-9ae5c79c6aec","vacancyTitle":"Курьер в Яндекс еду","sourceUrl":"https://rabota.by/vacancy/139725391","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/6c91582a-4ca3-4694-9e4e-9ae5c79c6aec","grade":null},{"order":86,"queryId":"q26","queryText":"Куда можно вырасти с позиции тестировщика-джуна","vacancyId":"1787de65-8638-4da7-bd9e-88ce968ede5d","vacancyTitle":"Backend-разработчик BItrix/PHP (cтажер)","sourceUrl":"https://career.habr.com/vacancies/1000168358","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/1787de65-8638-4da7-bd9e-88ce968ede5d","grade":null},{"order":87,"queryId":"q27","queryText":"Какие вакансии близки к поддержке пользователей, но требуют на один навык больше","vacancyId":"daba4035-9473-4eb1-ae03-3a4645a78577","vacancyTitle":"Ведущий инженер Linux ( г. Колпино)","sourceUrl":"https://career.habr.com/vacancies/1000167254","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/daba4035-9473-4eb1-ae03-3a4645a78577","grade":null},{"order":88,"queryId":"q28","queryText":"После стажировки в маркетинге куда логично идти дальше","vacancyId":"531741f4-393b-4262-9628-66306e1936cc","vacancyTitle":"QA Manual Trainee","sourceUrl":"https://rabota.by/vacancy/139249198","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/531741f4-393b-4262-9628-66306e1936cc","grade":null},{"order":89,"queryId":"q29","queryText":"Что учить, если сейчас я бариста и хочу в офис","vacancyId":"1a0f2eb0-db98-45f7-a8be-c835696635df","vacancyTitle":"Бариста","sourceUrl":"https://praca.by/vacancy/748178/","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/1a0f2eb0-db98-45f7-a8be-c835696635df","grade":null},{"order":90,"queryId":"q30","queryText":"Куда расти джуну на Python в Минске","vacancyId":"b46b1bd7-afbb-4ff3-b1d5-5535f5b93e69","vacancyTitle":"Python Developer Lead","sourceUrl":"https://career.habr.com/vacancies/1000168764","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/b46b1bd7-afbb-4ff3-b1d5-5535f5b93e69","grade":null},{"order":91,"queryId":"q01","queryText":"Студент без опыта, ПВЗ Wildberries или Ozon, на месте работодателя","vacancyId":"1d151ac6-9524-4ba3-8636-9c59962bd904","vacancyTitle":"Менеджер по продажам","sourceUrl":"https://rabota.by/vacancy/139688138","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/1d151ac6-9524-4ba3-8636-9c59962bd904","grade":null},{"order":92,"queryId":"q02","queryText":"Стажировка или junior в интернет-маркетинге, digital","vacancyId":"c640377c-82e6-494b-abc6-03831a0109ca","vacancyTitle":"Менеджер проектов","sourceUrl":"https://rabota.by/vacancy/139154685","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/c640377c-82e6-494b-abc6-03831a0109ca","grade":null},{"order":93,"queryId":"q03","queryText":"Бариста или работа в кофейне, без опыта","vacancyId":"8fa39897-c7c8-4420-ab7d-2cf35cef76a3","vacancyTitle":"Бариста / Старший бариста","sourceUrl":"https://praca.by/vacancy/745182/","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/8fa39897-c7c8-4420-ab7d-2cf35cef76a3","grade":null},{"order":94,"queryId":"q04","queryText":"Кладовщик 2 на 2, вечерние или ночные смены, на месте работодателя","vacancyId":"7193fbbc-ab78-4c93-8698-59cbeba901b0","vacancyTitle":"Кладовщик (складской комплекс)","sourceUrl":"https://rabota.by/vacancy/133268956","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/7193fbbc-ab78-4c93-8698-59cbeba901b0","grade":null},{"order":95,"queryId":"q05","queryText":"Комплектовщик или сортировщик на складе, ночные смены","vacancyId":"6f7db2c4-6829-4651-b0ca-5f14a71ab764","vacancyTitle":"Сканировщик / сканировщица на склад ОЗОН","sourceUrl":"https://rabota.by/vacancy/139727680","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/6f7db2c4-6829-4651-b0ca-5f14a71ab764","grade":null},{"order":96,"queryId":"q06","queryText":"Логист, экспедитор или менеджер по логистике, график 5 на 2","vacancyId":"dae46af6-e277-4fef-8b62-59312b07d0af","vacancyTitle":"HR Specialist/Generalist/Manager (Менеджер/Специалист по управлению персоналом)","sourceUrl":"https://rabota.by/vacancy/138836527","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/dae46af6-e277-4fef-8b62-59312b07d0af","grade":null},{"order":97,"queryId":"q07","queryText":"Подработка продавцом в магазине, частичная занятость","vacancyId":"34f46f8b-7023-433c-b6cf-8e87e5aaca98","vacancyTitle":"Кассир COLIN`S 0,5 (Green City)","sourceUrl":"https://rabota.by/vacancy/139706169","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/34f46f8b-7023-433c-b6cf-8e87e5aaca98","grade":null},{"order":98,"queryId":"q08","queryText":"Удалённая работа support или help desk specialist","vacancyId":"3497c45f-2e23-4740-b193-3cde74a18ea8","vacancyTitle":"L2 Support Specialist / Специалист поддержки L2","sourceUrl":"https://career.habr.com/vacancies/1000169676","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/3497c45f-2e23-4740-b193-3cde74a18ea8","grade":null},{"order":99,"queryId":"q09","queryText":"Программист 1C, удалённо, полная занятость","vacancyId":"507d8a61-1b29-424a-9f30-33afd46d98bb","vacancyTitle":"1С Аналитик (Офис, Краснодар)","sourceUrl":"https://career.habr.com/vacancies/1000169653","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/507d8a61-1b29-424a-9f30-33afd46d98bb","grade":null},{"order":100,"queryId":"q10","queryText":"Официант или повар без опыта, сменный график","vacancyId":"04da1fb6-04a6-4111-a992-cafbcd9d4b1f","vacancyTitle":"Официант, Nunu bistro","sourceUrl":"https://rabota.by/vacancy/139792953","openUrl":"http://127.0.0.1:4000/api/v1/vacancies/04da1fb6-04a6-4111-a992-cafbcd9d4b1f","grade":null}]}</script>
+  <script>
+    const shell = JSON.parse(document.getElementById('qrels-shell').textContent);
+    const storageKey = 'hira-qrels-grades-v1';
+    function rowKey(row) { return row.queryId + '\t' + row.vacancyId; }
+    function readStored() {
+      try { return JSON.parse(localStorage.getItem(storageKey) || '{}'); }
+      catch { return {}; }
+    }
+    function writeStored(map) { localStorage.setItem(storageKey, JSON.stringify(map)); }
+    function mergeGrades() {
+      const stored = readStored();
+      for (const row of shell.judgments) {
+        const g = stored[rowKey(row)];
+        if (typeof g === 'number') row.grade = g;
+      }
+    }
+    function selectedGrade(article) {
+      const picked = article.querySelector('input[type=radio]:checked');
+      return picked ? Number(picked.value) : null;
+    }
+    function persistArticle(article) {
+      const order = Number(article.dataset.order);
+      const row = shell.judgments.find((r) => r.order === order);
+      if (!row) return;
+      const g = selectedGrade(article);
+      const map = readStored();
+      if (g === null) { delete map[rowKey(row)]; row.grade = null; }
+      else { map[rowKey(row)] = g; row.grade = g; }
+      writeStored(map);
+      article.classList.toggle('done', g !== null);
+      updateProgress();
+    }
+    function updateProgress() {
+      const n = shell.judgments.filter((r) => typeof r.grade === 'number').length;
+      document.getElementById('progress').textContent = 'Оценено: ' + n + ' / ' + shell.judgments.length;
+    }
+    function initRadios(article, row) {
+      const name = 'g-' + row.order;
+      const stored = readStored()[rowKey(row)];
+      const grade = typeof row.grade === 'number' ? row.grade : (typeof stored === 'number' ? stored : null);
+      article.querySelectorAll('input[type=radio]').forEach((input) => {
+        input.name = name;
+        if (grade !== null && Number(input.value) === grade) input.checked = true;
+      });
+      article.classList.toggle('done', grade !== null);
+    }
+    document.querySelectorAll('article[data-order]').forEach((article) => {
+      const order = Number(article.dataset.order);
+      const row = shell.judgments.find((r) => r.order === order);
+      if (!row) return;
+      initRadios(article, row);
+      article.addEventListener('change', () => persistArticle(article));
+    });
+    mergeGrades();
+    document.querySelectorAll('article[data-order]').forEach((article) => {
+      const order = Number(article.dataset.order);
+      const row = shell.judgments.find((r) => r.order === order);
+      if (row) initRadios(article, row);
+    });
+    updateProgress();
+    document.getElementById('download').addEventListener('click', () => {
+      document.querySelectorAll('article[data-order]').forEach(persistArticle);
+      const blob = new Blob([JSON.stringify(shell, null, 2) + '\n'], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'qrels.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+    document.getElementById('jump-next').addEventListener('click', () => {
+      const next = [...document.querySelectorAll('article[data-order]')].find((el) => !el.classList.contains('done'));
+      if (next) next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  </script>
+</body>
+</html>

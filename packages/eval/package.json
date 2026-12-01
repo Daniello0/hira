@@ -5,7 +5,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "eval": "node dist/cli.js",
-    "pool": "node dist/pool-cli.js"
+    "pool": "node dist/pool-cli.js",
+    "qrels-init": "node dist/qrels-init-cli.js"
   },
   "dependencies": {
     "@hira/contracts": "*"

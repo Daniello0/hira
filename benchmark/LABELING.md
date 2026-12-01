@@ -9,8 +9,9 @@
 | Файл | Назначение |
 |------|------------|
 | `benchmark/queries.json` | 30 запросов бенчмарка (текст + категория) |
-| `benchmark/qrels-pool.json` | **100 пар** query↔vacancy для разметки (генерируется `npm run eval:pool`) |
-| `benchmark/qrels.json` | **Сюда вписываете оценки** — массив `judgments` |
+| `benchmark/qrels-pool.json` | **100 пар** (генерируется `npm run eval:pool`) |
+| `benchmark/qrels-labeling.html` | **Разметка в Safari:** карточки, ссылки, кнопки 0–3 |
+| `benchmark/qrels.json` | То же для `npm run eval` (скачать из HTML или править в IDE) |
 | `benchmark/results/` | Выход `npm run eval` (JSON + Markdown) |
 
 ---
@@ -30,11 +31,27 @@ npm run eval:pool
 
 ---
 
-## 3. Как оценивать одну пару
+## 3. Подготовить `qrels.json` (один раз или после нового пула)
 
-Откройте вакансию по `vacancyId` (веб-карточка или `GET /api/v1/vacancies/{id}` с токеном сессии / админ API).
+```bash
+# core-api на :4000 (docker compose) — подтянет title и sourceUrl
+npm run build -w @hira/eval
+npm run eval:qrels-init
+```
 
-Прочитайте **текст запроса** из поля `queryText` в `qrels-pool.json` (не смотрите, какая абляция принесла вакансию).
+Скрипт копирует **100 строк** из `qrels-pool.json` в `benchmark/qrels.json`. Уже проставленные `grade` (числа) при повторном запуске сохраняются.
+
+## 4. Как оценивать (удобно в Safari)
+
+1. После `npm run eval:qrels-init` откройте в Safari файл **`benchmark/qrels-labeling.html`** (двойной клик или *File → Open*).
+2. В каждой карточке: прочитайте запрос → **Оригинал вакансии** / **Карточка Hira** → нажмите оценку **0–3**.
+3. Внизу **«Скачать qrels.json»** — сохраните файл поверх `benchmark/qrels.json` в репозитории.
+
+Оценки дублируются в `localStorage` браузера (на случай случайного закрытия вкладки).
+
+Альтернатива: править **`qrels.json`** в редакторе (`grade` вместо `null`).
+
+Не смотрите, какая абляция принесла вакансию в пул.
 
 Шкала **0–3** (фиксированная, ADR-013):
 
@@ -47,21 +64,22 @@ npm run eval:pool
 
 ---
 
-## 4. Куда вписывать
-
-В `benchmark/qrels.json` в массив **`judgments`** добавьте объекты:
+Пример строки (остальные поля не трогать):
 
 ```json
 {
+  "order": 1,
   "queryId": "q01",
-  "vacancyId": "uuid-вакансии",
+  "queryText": "…",
+  "vacancyId": "…",
+  "vacancyTitle": "…",
+  "sourceUrl": "https://…",
+  "openUrl": "http://127.0.0.1:4000/api/v1/vacancies/…",
   "grade": 2
 }
 ```
 
-Порядок в файле не важен. Дубликаты пар `(queryId, vacancyId)` не нужны. Цель — **ровно 100** записей (ADR-062).
-
-Шаблон лежит в том же файле; `note` и `scale` не трогать.
+Цель — **100** строк с числом в `grade` (ADR-062). Поля `note` и `scale` в шапке файла не менять.
 
 ---
 
@@ -97,7 +115,7 @@ npm run eval                        # все конфиги (долго)
 
 ```bash
 # Сколько размечено
-node -e "const j=require('./benchmark/qrels.json').judgments; console.log(j.length)"
+node -e "const j=require('./benchmark/qrels.json').judgments; console.log(j.filter(r=>typeof r.grade==='number').length)"
 
 # Прогон только BM25
 npm run eval -- --config 1a
