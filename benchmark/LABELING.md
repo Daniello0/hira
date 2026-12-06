@@ -9,6 +9,7 @@
 | Файл | Назначение |
 |------|------------|
 | `benchmark/queries.json` | 30 запросов бенчмарка (текст + категория) |
+| `benchmark/intents.json` | Кэш `SearchIntent` с LLM (**ADR-067**, `npm run eval:intents-init`) |
 | `benchmark/qrels-pool.json` | **100 пар** (генерируется `npm run eval:pool`) |
 | `benchmark/qrels-labeling.html` | **Разметка в Safari:** карточки, ссылки, кнопки 0–3 |
 | `benchmark/qrels.json` | То же для `npm run eval` (скачать из HTML или править в IDE) |
@@ -16,7 +17,23 @@
 
 ---
 
-## 2. Собрать пул (если ещё нет `qrels-pool.json`)
+## 2. Кэш intent перед eval (ADR-067)
+
+Один раз, при поднятых `llm-service` и ключе OpenRouter:
+
+```bash
+export INTERNAL_API_TOKEN=…
+export OPENROUTER_MODEL=z-ai/glm-5.3-flash   # опционально, иначе дефолт
+npm run build -w @hira/eval
+npm run eval:health
+npm run eval:intents-init
+```
+
+Файл `benchmark/intents.json` коммитят вместе с evidence. `npm run eval` без флага **требует** этот файл. Регрессия standalone: `npm run eval -- --standalone`.
+
+---
+
+## 3. Собрать пул (если ещё нет `qrels-pool.json`)
 
 1. Поднять стек поиска: `postgres`, `tei`, `tei-rerank`, `retrieval-service` (healthy).
 2. Из корня репозитория:
@@ -27,11 +44,11 @@ npm run build -w @hira/eval
 npm run eval:pool
 ```
 
-Скрипт для каждого запроса дергает **BENCHMARK_ABLATIONS** (9 конфигов, без sparse **1b/1c** — ADR-064; без реранка **7/8** в пуле) с **top-8**, объединяет id и выбирает **100 пар** round-robin.
+Скрипт для каждого запроса дергает **BENCHMARK_ABLATIONS** (8 конфигов, без **1b/1c/3** — ADR-064, ADR-070; без реранка **7/8** в пуле) с **top-8**, объединяет id и выбирает **100 пар** round-robin.
 
 ---
 
-## 3. Подготовить `qrels.json` (один раз или после нового пула)
+## 4. Подготовить `qrels.json` (один раз или после нового пула)
 
 ```bash
 # core-api на :4000 (docker compose) — подтянет title и sourceUrl
@@ -41,7 +58,7 @@ npm run eval:qrels-init
 
 Скрипт копирует **100 строк** из `qrels-pool.json` в `benchmark/qrels.json`. Уже проставленные `grade` (числа) при повторном запуске сохраняются.
 
-## 4. Как оценивать (удобно в Safari)
+## 5. Как оценивать (удобно в Safari)
 
 1. После `npm run eval:qrels-init` откройте в Safari файл **`benchmark/qrels-labeling.html`** (двойной клик или *File → Open*).
 2. В каждой карточке: прочитайте запрос → **Оригинал вакансии** / **Карточка Hira** → нажмите оценку **0–3**.
@@ -83,7 +100,7 @@ npm run eval:qrels-init
 
 ---
 
-## 5. Сравнение конфигураций (абляции)
+## 6. Сравнение конфигураций (абляции)
 
 После того как в `qrels.json` есть оценки:
 
@@ -103,7 +120,7 @@ npm run eval                        # все конфиги (долго)
 
 ---
 
-## 6. Ограничения (честно в записке)
+## 7. Ограничения (честно в записке)
 
 - Автор размечает выдачу своей системы — в тексте: слепая разметка, фиксированная шкала, `qrels.json` в репозитории.
 - **100 пар** — пилот; интервалы широкие, формулировки «тенденция», не «статистически доказано».
@@ -111,7 +128,7 @@ npm run eval                        # все конфиги (долго)
 
 ---
 
-## 7. Полезные команды
+## 8. Полезные команды
 
 ```bash
 # Сколько размечено

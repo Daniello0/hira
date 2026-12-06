@@ -8,9 +8,10 @@ describe('ingestion embed env', () => {
     'utf8',
   );
 
-  it('points ingestion at the encoder and llm-service, not the reranker', () => {
+  it('points ingestion at MiniLM tei and llm-service, not the reranker (ADR-070)', () => {
     const block = serviceBlock(compose, 'ingestion-service');
-    expect(block).toContain('TEI_EMBED_URL: http://tei:80');
+    expect(block).toContain('TEI_MINILM_URL: http://tei:80');
+    expect(block).toContain('TEI_EMBED_URL: ${TEI_EMBED_URL:-}');
     expect(block).toContain('LLM_SERVICE_URL: http://llm-service:4002');
     expect(block).not.toContain('TEI_RERANK_URL');
   });

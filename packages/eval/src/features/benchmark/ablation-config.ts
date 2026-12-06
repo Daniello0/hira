@@ -51,14 +51,34 @@ export const ABLATIONS: readonly AblationConfig[] = [
     personalize: false,
   }),
   row('4', 'graph only', { branches: [RetrievalBranch.Graph], rerank: false, personalize: false }),
-  row('5', 'lexical + dense, RRF', { branches: LEXICAL_DENSE, rerank: false, personalize: false }),
-  row('6', 'lexical + dense + graph, RRF', { branches: ALL, rerank: false, personalize: false }),
-  row('7', 'full pipeline with rerank', { branches: ALL, rerank: true, personalize: false }),
-  row('8', 'full pipeline with personalization', { branches: ALL, rerank: true, personalize: true }),
+  row('5', 'lexical + dense, RRF', {
+    branches: LEXICAL_DENSE,
+    encoder: DenseEncoder.MiniLm,
+    rerank: false,
+    personalize: false,
+  }),
+  row('6', 'lexical + dense + graph, RRF', {
+    branches: ALL,
+    encoder: DenseEncoder.MiniLm,
+    rerank: false,
+    personalize: false,
+  }),
+  row('7', 'full pipeline with rerank', {
+    branches: ALL,
+    encoder: DenseEncoder.MiniLm,
+    rerank: true,
+    personalize: false,
+  }),
+  row('8', 'full pipeline with personalization', {
+    branches: ALL,
+    encoder: DenseEncoder.MiniLm,
+    rerank: true,
+    personalize: true,
+  }),
 ];
 
-/** Rows 1b/1c stay in retrieval API but are out of chapter-4 scope (ADR-064). */
-export const EXCLUDED_ABLATION_IDS = new Set(['1b', '1c']);
+/** Rows 1b/1c sparse off scope (ADR-064); row 3 needs BGE `tei` — cite historical run (ADR-070). */
+export const EXCLUDED_ABLATION_IDS = new Set(['1b', '1c', '3']);
 
 /** Ablation table and default `npm run eval` / `eval:pool` set. */
 export const BENCHMARK_ABLATIONS: readonly AblationConfig[] = ABLATIONS.filter(

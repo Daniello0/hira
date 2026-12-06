@@ -34,10 +34,13 @@ services:
 
   tei:
     image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.9
-    # Model context is 8192. A smaller arena makes TEI truncate a long vacancy.
-    # Ingestion needs only /embed here; tei-rerank is for retrieval-service (/rerank).
-    # On tight Docker RAM, start tei-rerank and wait until healthy before tei if both run.
-    command: ['--model-id', 'BAAI/bge-m3', '--max-batch-tokens', '8192']
+    # Coursework/dev default embed: MiniLM-384 on `tei` so tei + tei-rerank fit 32 GiB RAM (ADR-070).
+    # BGE-M3-1024 remains the architectural target; corpus `embedding` column was built with BGE offline.
+    command:
+      - '--model-id'
+      - 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
+      - '--max-batch-tokens'
+      - '512'
     volumes:
       - tei-embed:/data
     healthcheck: &tei-health
@@ -179,7 +182,8 @@ services:
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?INTERNAL_API_TOKEN is required}
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       TEI_EMBED_URL: http://tei:80
-      TEI_MINILM_URL: ${TEI_MINILM_URL:-}
+      TEI_EMBED_EXPECTED_DIMENSION: '384'
+      TEI_MINILM_URL: http://tei:80
       TEI_RERANK_URL: http://tei-rerank:80
     ports:
       - '127.0.0.1:4001:4001'
@@ -234,10 +238,11 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       REDIS_URL: redis://redis:6379
       INGEST_LIMIT: ${INGEST_LIMIT:-2000}
-      TEI_EMBED_URL: http://tei:80
+      # Пусто: BGE-1024 в `vacancies.embedding` не перезаписываем MiniLM с `tei` (ADR-070).
+      TEI_EMBED_URL: ${TEI_EMBED_URL:-}
       # Пусто по умолчанию: TEI cpu-1.9 не отдаёт BGE-M3 lexical_weights на /embed_sparse (ADR-063).
       TEI_SPARSE_URL: ${TEI_SPARSE_URL:-}
-      TEI_MINILM_URL: ${TEI_MINILM_URL:-http://tei-minilm:80}
+      TEI_MINILM_URL: http://tei:80
       LLM_SERVICE_URL: http://llm-service:4002
       # ESCO CSVs from ESCO_HOST_DIR are mounted at /app/esco; with no CSVs the import is skipped.
       ESCO_DIR: ${ESCO_DIR:-/app/esco}

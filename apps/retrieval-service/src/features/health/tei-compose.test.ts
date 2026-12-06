@@ -7,9 +7,10 @@ const composePath = path.resolve(__dirname, '../../../../../docker-compose.yml')
 describe('tei compose runtime', () => {
   const compose = readFileSync(composePath, 'utf8');
 
-  it('keeps the production encoder and reranker', () => {
-    expect(compose).toContain("'BAAI/bge-m3'");
+  it('keeps MiniLM on tei and the production reranker (ADR-070)', () => {
+    expect(compose).toContain("'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'");
     expect(compose).toContain("'BAAI/bge-reranker-v2-m3'");
+    expect(compose).toContain("TEI_EMBED_EXPECTED_DIMENSION: '384'");
   });
 
   it('starts retrieval-service only after both TEI /health checks', () => {
@@ -21,14 +22,17 @@ describe('tei compose runtime', () => {
     expect(compose).toContain('start_period: 600s');
   });
 
-  it('loads the reranker before the encoder', () => {
+  it('does not block the encoder on the reranker (ingestion only needs /embed)', () => {
     const encoder = serviceBlock(compose, 'tei');
-    expect(encoder).toMatch(/tei-rerank:\n\s+condition: service_healthy/);
+    expect(encoder).not.toContain('tei-rerank:');
   });
 
-  it('sets the token arena to the model context of 8192', () => {
-    expect(compose.match(/'--max-batch-tokens', '8192'/g)).toHaveLength(2);
-    expect(compose).not.toContain("'1024'");
+  it('sets batch token limits to each model context', () => {
+    const tei = serviceBlock(compose, 'tei');
+    const rerank = serviceBlock(compose, 'tei-rerank');
+    expect(tei).toContain("'--max-batch-tokens'");
+    expect(tei).toContain("'512'");
+    expect(rerank).toContain("'--max-batch-tokens', '8192'");
   });
 });
 

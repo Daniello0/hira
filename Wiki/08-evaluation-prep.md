@@ -1,6 +1,6 @@
 # Подготовка к бенчмарку и главе 4
 
-Статус: черновик · Последнее обновление: 2026-12-01
+Статус: черновик · Последнее обновление: 2026-12-06
 
 Пошаговый порядок для автора. Детали метрик и абляций — в [08-evaluation.md](08-evaluation.md); решения — ADR-013, ADR-057, ADR-062.
 
@@ -8,9 +8,9 @@
 
 ## Фаза A. Корпус и индексы (инфраструктура)
 
-1. **Docker:** `postgres`, `redis`, `tei` (BGE-M3), `ingestion-service` — healthy. При необходимости — `tei-rerank`, `core-api`, `retrieval-service` для ручной проверки поиска.
+1. **Docker:** `postgres`, `redis`, **`tei`** (MiniLM-384, ADR-070), **`tei-rerank`**, `ingestion-service`, `retrieval-service` — healthy.
 2. **Ablation-векторы** (не прод-поиск, только гл. 4, ADR-064):
-   - `COMPOSE_BAKE=0 docker compose --profile ablation up -d tei-minilm`; в ingestion: `TEI_MINILM_URL=http://tei-minilm:80`
+   - По умолчанию `TEI_MINILM_URL=http://tei:80` в Compose; профиль `tei-minilm` не обязателен.
    - **MiniLM:** очередь `EMBED` пишет `embedding_minilm` (`embed-ablation.ts`). Строки **0, 2** бенчмарка.
    - **Sparse (1b/1c):** не заполняем и не ждём — исключено из курсовой оценки (ADR-064).
 3. **Проверка в БД:** `COUNT(*) WHERE embedding_minilm IS NOT NULL` на `vacancies` (ориентир ~99%+ ACTIVE).
@@ -22,7 +22,7 @@
 
 1. Поднять **retrieval-service** (порт `4001`), **postgres** с заморожённым или текущим корпусом.
 2. Экспорт `INTERNAL_API_TOKEN` (то же, что в `.env`).
-3. Пробный вызов: `npm run eval -- --config 3` (только dense BGE-M3) — в `benchmark/results/` появится JSON без nDCG, если qrels пуст.
+3. Пробный вызов: `npm run eval -- --config 2` (dense MiniLM) — в `benchmark/results/` появится JSON. Строка **3** (BGE) — `eval -- --config 3` только при отдельном BGE `tei` (вне ADR-070).
 
 ---
 

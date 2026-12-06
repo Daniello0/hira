@@ -24,12 +24,11 @@ describe('ablation configs', () => {
     expect(ablationById('7')?.options.lexical).toBeUndefined();
   });
 
-  it('excludes sparse rows 1b/1c from the benchmark set (ADR-064)', () => {
+  it('excludes sparse rows and BGE-only row 3 from automated eval (ADR-064, ADR-070)', () => {
     expect(BENCHMARK_ABLATIONS.map((item) => item.id)).toEqual([
       '0',
       '1a',
       '2',
-      '3',
       '4',
       '5',
       '6',
@@ -38,5 +37,12 @@ describe('ablation configs', () => {
     ]);
     expect(isBenchmarkAblation('1b')).toBe(false);
     expect(isBenchmarkAblation('1c')).toBe(false);
+    expect(isBenchmarkAblation('3')).toBe(false);
+  });
+
+  it('uses MiniLM for fusion and full-pipeline rows on the coursework stack (ADR-070)', () => {
+    for (const id of ['5', '6', '7', '8'] as const) {
+      expect(ablationById(id)?.options.encoder).toBe(DenseEncoder.MiniLm);
+    }
   });
 });

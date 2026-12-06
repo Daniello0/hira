@@ -1,6 +1,6 @@
 # Progress Log
 
-Статус: активен · Последнее обновление: 2026-11-29 (ADR-064, qrels pool)
+Статус: активен · Последнее обновление: 2026-12-05 (раунд 8, ADR-067–069)
 
 Журнал этапов разработки продукта. Обновляется по мере выполнения — меняй **%** в последней колонке и дату в шапке.
 
@@ -17,16 +17,16 @@
 | 5 | **llm-service** | OpenRouter, `/understand` + json_schema, `/generate` (SSE), Redis cache, ретраи | **100** |
 | 6 | **embedding-runtime + CPU benchmark** | FP32 benchmark ✅ [`cpu-tei-benchmark/`](../cpu-tei-benchmark/); prod: TEI + **BGE-M3 + bge-reranker-v2-m3** в обычном Compose, без профиля ([ADR-033](10-decision-log.md)); арена 8192. Реранкер становится healthy раньше энкодера. 2026-10-17 оба живы вместе: `/embed` 1024 FP32, `/rerank` с оценкой ([ADR-034](10-decision-log.md)), `retrieval-service` `GET /health/ready` — 200 | **100** |
 | 7 | **Ingestion: источники 1–3** | rabota.by (публичные страницы, [ADR-035](10-decision-log.md)), ГСЗ, Хабр Карьера; normalize, курс НБ РБ на календарные сутки Минска, dedupe simhash, BullMQ, cron, `POST/GET /internal/v1/runs`. Навыки и эмбеддинги — этап 8. Живой снимок по 5 вакансий с каждого источника записан | **100** |
-| 8 | **Ingestion: навыки и граф** | extract-skills, ESCO, `vacancy_skills`, PMI/IDF nightly, embed → pgvector (**overnight**) | **85** |
+| 8 | **Ingestion: навыки и граф** | extract-skills, ESCO, `vacancy_skills`, PMI/IDF; ~92% с навыками на снимке 2026-12-01; ESCO на хосте; GRAPH может паузиться (ADR-061) | **85** |
 | 9 | **Retrieval: lexical + dense** | BM25 (`pg_textsearch`), HNSW (BGE-M3), чанкинг, parallel top-100 | **80** |
 | 10 | **Retrieval: graph + fusion + rerank** | Graph CTE ≤2 hop, RRF, **`bge-reranker-v2-m3`** top-20, explain; light reranker — абляции | **95** |
 | 11 | **Оркестрация поиска (core-api)** | Search orchestrator, SSE (intent → results → tokens), чаты, `POST /search` для eval | **95** |
 | 12 | **Память, библиотека, вызов (backend)** | 3-tier memory, выключатель межчатовой памяти, библиотека PDF/md/txt, call sessions, profile suggestions. Живой `core-api` после миграции `Stage12Memory1764000000000` (ADR-040) | **95** |
 | 13 | **Frontend: чат, стриминг, вызов** | Next.js, dark EN UI, SSE, vacancy cards, match explanation, экран Call, spinner «Searching…» | **90** |
 | 14 | **Frontend: профиль, библиотека, избранное, billing** | Profile, library, favorites, memory, mock `/billing` | **90** |
-| 15 | **Ingestion: источники 4–6** | praca.by, LinkedIn, Indeed; `is_foreign_remote` + filter | **60** |
-| 16 | **Экспериментальная оценка** | qrels **100/100**, снимок БД 2026-12-01, первый полный eval (9 конфигов); перегон 7/8 с rerank — опционально | **80** |
-| 17 | **Интеграция и подготовка к защите** | Vitest ≥70%, `docker compose up`, runbook, smoke E2E. Runbook в README; экраны и один ход LLM проверены 2026-11-21. Покрытие процентом в этот день не пересчитывалось. Поиск по корпусу ждёт TEI | **40** |
+| 15 | **Ingestion: источники 4–6** | **Курс:** praca.by. LinkedIn/Indeed в коде, **вне scope** курсовой (ADR-066) | **70** |
+| 16 | **Экспериментальная оценка** | ADR-070: MiniLM на `tei` + `tei-rerank`; `intents.json`; полный eval A2 после stable stack (Q42–Q43) | **84** |
+| 17 | **Интеграция и подготовка к защите** | Runbook; Vitest по конвенции (ADR-069, без цели 70%); ручное E2E + evidence при записке (Q45) | **50** |
 
 ---
 

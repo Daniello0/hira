@@ -1,5 +1,5 @@
 import {
-  EMBEDDING_DIMENSION,
+  expectedEmbedDimension,
   TEI_MODEL_PROBE_TIMEOUT_MS,
   TEI_PROBE_INPUT,
   TEI_PROBE_PASSAGE,
@@ -30,10 +30,11 @@ export async function postJson(
   }
 }
 
-/** True when `/embed` returns one vector of the BGE-M3 width. */
+/** True when `/embed` returns one vector of the configured width. */
 export async function probeEmbedding(
   post: JsonPost,
   baseUrl: string | undefined,
+  env: NodeJS.ProcessEnv = process.env,
 ): Promise<boolean> {
   const url = endpoint(baseUrl, 'embed');
   if (url === null) return false;
@@ -42,7 +43,7 @@ export async function probeEmbedding(
     { inputs: TEI_PROBE_INPUT, truncate: true },
     TEI_MODEL_PROBE_TIMEOUT_MS,
   );
-  return readEmbeddingDimension(body) === EMBEDDING_DIMENSION;
+  return readEmbeddingDimension(body) === expectedEmbedDimension(env);
 }
 
 /** True when `/rerank` returns a finite score for one passage. */

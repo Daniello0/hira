@@ -41,7 +41,7 @@ COMPOSE_BAKE=0 docker compose up --build
 
 `COMPOSE_BAKE=0` нужен, пока каталог репозитория содержит не-ASCII символы: Bake кладёт путь в gRPC-заголовок и сборка падает.
 
-Первый подъём `tei` и `tei-rerank` скачивает `BAAI/bge-m3` и `BAAI/bge-reranker-v2-m3`. Пока модели не нужны:
+Первый подъём `tei` и `tei-rerank` скачивает MiniLM на `tei` и `BAAI/bge-reranker-v2-m3` (ADR-070). Пока TEI не нужны:
 
 ```bash
 COMPOSE_BAKE=0 docker compose up --build postgres redis core-api retrieval-service llm-service ingestion-service web
@@ -55,7 +55,7 @@ COMPOSE_BAKE=0 docker compose up --build postgres redis core-api retrieval-servi
 
 ### Порядок старта
 
-`postgres`, `redis` → `migrate` (создаёт схему и завершается) → `core-api`, `llm-service`, `ingestion-service` → `tei` (первый старт ~10 минут, качает BGE-M3) → `retrieval-service` → `web`. `tei-rerank` нужен только поиску (`retrieval-service`), для ingestion его можно не поднимать. `ingestion-service` ждёт только старта `llm-service`; эмбеддинги догоняются, когда `tei` healthy. Если поднимаете оба TEI на узком по RAM Docker: сначала `tei-rerank`, после healthy — `tei`.
+`postgres`, `redis` → `migrate` → `core-api`, `llm-service`, `ingestion-service` → **`tei`** (MiniLM-384, ADR-070) и **`tei-rerank`** → `retrieval-service` → `web`. `tei-rerank` нужен только поиску; ingestion пишет MiniLM в `embedding_minilm` через `TEI_MINILM_URL=http://tei:80`, BGE-колонку `embedding` не трогает (`TEI_EMBED_URL` пуст). `ingestion-service` ждёт только старта `llm-service`.
 
 ### Сбор и обработка (без поиска и без reranker)
 
@@ -102,7 +102,7 @@ docker compose exec ingestion-service node -e "fetch('http://127.0.0.1:4003/inte
 | Переменная | По умолчанию | Смысл |
 |---|---|---|
 | `SKILL_EXTRACTION_ENABLED` | `true` | Запускает очередь `EXTRACT_SKILLS` |
-| `SKILL_EXTRACTION_USE_LLM` | `false` | `true` — пачки по 5 вакансий в `llm-service`; `false` — лексика ESCO + TEI (BGE-M3) |
+| `SKILL_EXTRACTION_USE_LLM` | `false` | `true` — пачки по 5 вакансий в `llm-service`; `false` — лексика ESCO; dense-чанки TEI только при заданном `TEI_EMBED_URL` (BGE-1024) |
 | `SKILL_LINK_USE_TEI` | `false` при local extract | TEI на каждую поверхность в каскаде привязки; см. ADR-060 |
 | `PAUSE_GRAPH_DURING_SKILL_BACKFILL` | `true` | Не гонять `GRAPH`, пока много вакансий без навыков (ADR-061) |
 | `SKILL_BACKFILL_GRAPH_PAUSE_MIN` | `500` | Порог pending для паузы `GRAPH` |
@@ -122,18 +122,13 @@ docker compose exec ingestion-service node -e "fetch('http://127.0.0.1:4003/inte
 ```bash
 export INTERNAL_API_TOKEN=...   # то же значение, что в .env; скрипт .env сам не читает
 npm run eval -- --config 1a
-npm run eval --               # 9 конфигураций (без sparse 1b/1c, ADR-064)
+npm run eval --               # 8 конфигураций (без 1b/1c/3, ADR-064, ADR-070)
 npm run eval:pool             # qrels-pool.json — 100 пар для ручной разметки
 ```
 
 Инструкция разметки и сравнения конфигов: [benchmark/LABELING.md](benchmark/LABELING.md).
 
-Строки `0`, `2` (MiniLM) требуют `embedding_minilm` (миграция `AblationVectors`). Sparse **1b/1c** в курсовом бенчмарке не используются (ADR-064). MiniLM поднимается отдельно, чтобы не делить память с BGE-M3:
-
-```bash
-# в .env: TEI_MINILM_URL=http://tei-minilm:80
-COMPOSE_BAKE=0 docker compose --profile ablation up -d tei-minilm
-```
+Строки **0, 2, 5–8** требуют `embedding_minilm` (миграция `AblationVectors`) и healthy **`tei`** (MiniLM, ADR-070). Строка **3** (BGE-M3) — вне `npm run eval`; цифры из прогона 2026-12-01. Sparse **1b/1c** не используются (ADR-064).
 
 Пока `qrels.json` пуст, в `benchmark/results/` будут списки id и латентность, без nDCG.
 
