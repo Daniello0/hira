@@ -11,6 +11,8 @@
   "scripts": {
     "build": "npm run build -w @hira/contracts && npm run build -w @hira/core-api && npm run build -w @hira/retrieval-service && npm run build -w @hira/llm-service && npm run build -w @hira/ingestion-service && npm run build -w @hira/web && npm run build -w @hira/eval",
     "eval": "npm run eval -w @hira/eval --",
+    "eval:health": "npm run health -w @hira/eval",
+    "eval:intents-init": "npm run intents-init -w @hira/eval",
     "eval:pool": "npm run pool -w @hira/eval",
     "eval:qrels-init": "npm run qrels-init -w @hira/eval",
     "lint": "eslint .",

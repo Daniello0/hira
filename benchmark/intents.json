@@ -1,0 +1,464 @@
+{
+  "version": 1,
+  "model": "z-ai/glm-5.3-flash",
+  "generatedAt": "2026-12-06T10:28:21.739Z",
+  "intents": {
+    "q01": {
+      "rewrittenQuery": "Вакансии для студента без опыта работы в пункте выдачи заказов (ПВЗ) Wildberries или Ozon, работа на месте работодателя",
+      "role": "сотрудник пункта выдачи заказов (ПВЗ)",
+      "skills": [],
+      "seniority": "JUNIOR",
+      "hardConstraints": {
+        "workFormat": [
+          "ONSITE"
+        ]
+      },
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "SEARCH"
+    },
+    "q02": {
+      "rewrittenQuery": "Стажировка или junior-позиция в интернет-маркетинге (digital-маркетинг)",
+      "role": "специалист интернет-маркетинга / digital-маркетолог",
+      "skills": [],
+      "seniority": "JUNIOR",
+      "hardConstraints": {},
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "SEARCH"
+    },
+    "q03": {
+      "rewrittenQuery": "Вакансии бариста или работа в кофейне без опыта работы",
+      "role": "бариста / сотрудник кофейни",
+      "skills": [],
+      "seniority": "JUNIOR",
+      "hardConstraints": {},
+      "softConstraints": {
+        "experience": 0.9
+      },
+      "complexity": "SIMPLE",
+      "intentType": "SEARCH"
+    },
+    "q04": {
+      "rewrittenQuery": "Кладовщик, график 2/2, вечерние или ночные смены, работа на месте работодателя",
+      "role": "Кладовщик",
+      "skills": [],
+      "seniority": null,
+      "hardConstraints": {
+        "workFormat": [
+          "ONSITE"
+        ]
+      },
+      "softConstraints": {
+        "schedule": 0.8,
+        "shift": 0.8
+      },
+      "complexity": "SIMPLE",
+      "intentType": "SEARCH"
+    },
+    "q05": {
+      "rewrittenQuery": "Вакансии комплектовщика или сортировщика на складе с ночными сменами",
+      "role": "комплектовщик или сортировщик на складе",
+      "skills": [],
+      "seniority": null,
+      "hardConstraints": {
+        "workFormat": [
+          "HYBRID",
+          "ONSITE"
+        ]
+      },
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "SEARCH"
+    },
+    "q06": {
+      "rewrittenQuery": "Ищу вакансии логиста, экспедитора или менеджера по логистике с графиком работы 5/2",
+      "role": "логист / экспедитор / менеджер по логистике",
+      "skills": [],
+      "seniority": null,
+      "hardConstraints": {},
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "SEARCH"
+    },
+    "q07": {
+      "rewrittenQuery": "Подработка продавцом в магазине, частичная занятость",
+      "role": "Продавец в магазине",
+      "skills": [],
+      "seniority": null,
+      "hardConstraints": {
+        "workFormat": [
+          "HYBRID",
+          "ONSITE"
+        ],
+        "employment": [
+          "PART_TIME"
+        ]
+      },
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "SEARCH"
+    },
+    "q08": {
+      "rewrittenQuery": "Удалённая работа support или help desk specialist",
+      "role": "support / help desk specialist",
+      "skills": [],
+      "seniority": null,
+      "hardConstraints": {
+        "workFormat": [
+          "REMOTE"
+        ]
+      },
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "SEARCH"
+    },
+    "q09": {
+      "rewrittenQuery": "Программист 1С на удалённую работу, полная занятость",
+      "role": "Программист 1С",
+      "skills": [
+        {
+          "surface": "1С",
+          "required": true,
+          "canonicalId": null
+        }
+      ],
+      "seniority": null,
+      "hardConstraints": {
+        "workFormat": [
+          "REMOTE"
+        ],
+        "employment": [
+          "FULL_TIME"
+        ]
+      },
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "SEARCH"
+    },
+    "q10": {
+      "rewrittenQuery": "Ищу вакансии официанта или повара без опыта работы, со сменным графиком. Уровень: начальный (без опыта).",
+      "role": "официант или повар",
+      "skills": [],
+      "seniority": "JUNIOR",
+      "hardConstraints": {},
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "SEARCH"
+    },
+    "q11": {
+      "rewrittenQuery": "Водитель категории B с разъездным форматом работы и функциями доставки",
+      "role": "Водитель",
+      "skills": [
+        {
+          "surface": "водительское удостоверение категории B",
+          "required": true,
+          "canonicalId": null
+        },
+        {
+          "surface": "доставка грузов/товаров",
+          "required": true,
+          "canonicalId": null
+        }
+      ],
+      "seniority": "NO_EXPERIENCE",
+      "hardConstraints": {
+        "workFormat": [
+          "REMOTE"
+        ],
+        "salaryMin": 0
+      },
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "SEARCH"
+    },
+    "q12": {
+      "rewrittenQuery": "Начальные позиции в рекрутинге (подбор персонала) в IT-сфере: стажировки или junior-вакансии, без требования опыта работы",
+      "role": "Специалист по подбору персонала (рекрутер)",
+      "skills": [
+        {
+          "surface": "рекрутинг / подбор персонала",
+          "required": true,
+          "canonicalId": null
+        },
+        {
+          "surface": "IT-сфера",
+          "required": true,
+          "canonicalId": null
+        }
+      ],
+      "seniority": "JUNIOR",
+      "hardConstraints": {},
+      "softConstraints": {
+        "experienceLevel": 1
+      },
+      "complexity": "SIMPLE",
+      "intentType": "REFINE"
+    },
+    "q13": {
+      "rewrittenQuery": "Вакансии удалённого ассистента интернет-маркетолога с задачами по контенту и аналитике",
+      "role": "ассистент интернет-маркетолога",
+      "skills": [],
+      "seniority": null,
+      "hardConstraints": {
+        "workFormat": [
+          "REMOTE"
+        ]
+      },
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "SEARCH"
+    },
+    "q14": {
+      "rewrittenQuery": "Мерчендайзер или торговый представитель с разъездным характером работы",
+      "role": "Мерчендайзер или торговый представитель",
+      "skills": [],
+      "seniority": null,
+      "hardConstraints": {
+        "workFormat": [
+          "HYBRID",
+          "ONSITE"
+        ]
+      },
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "SEARCH"
+    },
+    "q15": {
+      "rewrittenQuery": "Вакансии кондитера или помощника кондитера, связанные с приготовлением десертов, со сменным графиком работы",
+      "role": "кондитер / помощник кондитера",
+      "skills": [
+        {
+          "surface": "десерты",
+          "required": true,
+          "canonicalId": null
+        }
+      ],
+      "seniority": null,
+      "hardConstraints": {
+        "workFormat": [
+          "HYBRID"
+        ]
+      },
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "SEARCH"
+    },
+    "q16": {
+      "rewrittenQuery": "Работа в пункте выдачи заказов (ПВЗ) Ozon или Wildberries: выдача посылок и приём заказов",
+      "role": "Сотрудник пункта выдачи заказов (ПВЗ)",
+      "skills": [
+        {
+          "surface": "Выдача посылок",
+          "required": true,
+          "canonicalId": null
+        },
+        {
+          "surface": "Приём заказов",
+          "required": true,
+          "canonicalId": null
+        }
+      ],
+      "seniority": null,
+      "hardConstraints": {},
+      "softConstraints": {
+        "employer": 1,
+        "domain": 1,
+        "duties": 1
+      },
+      "complexity": "SIMPLE",
+      "intentType": "SEARCH"
+    },
+    "q17": {
+      "rewrittenQuery": "Вакансии, связанные с Kubernetes и Docker",
+      "role": "не указана явно; предполагается инженерная роль с работой в Kubernetes и Docker",
+      "skills": [
+        {
+          "surface": "Kubernetes",
+          "required": true,
+          "canonicalId": null
+        },
+        {
+          "surface": "Docker",
+          "required": true,
+          "canonicalId": null
+        }
+      ],
+      "seniority": null,
+      "hardConstraints": {},
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "SEARCH"
+    },
+    "q18": {
+      "rewrittenQuery": "Вакансии, где требуются навыки работы с PostgreSQL и TypeScript",
+      "role": "Разработчик (не указан конкретный тайтл)",
+      "skills": [
+        {
+          "surface": "PostgreSQL",
+          "required": true,
+          "canonicalId": null
+        },
+        {
+          "surface": "TypeScript",
+          "required": true,
+          "canonicalId": null
+        }
+      ],
+      "seniority": null,
+      "hardConstraints": {},
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "SEARCH"
+    },
+    "q19": {
+      "rewrittenQuery": "Вакансии: JavaScript / React, удалённая работа (формат «удалённо» — жёсткое ограничение).",
+      "role": "JavaScript / React разработчик",
+      "skills": [],
+      "seniority": null,
+      "hardConstraints": {
+        "workFormat": [
+          "REMOTE"
+        ]
+      },
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "SEARCH"
+    },
+    "q20": {
+      "rewrittenQuery": "Вакансии с использованием Python и Django",
+      "role": "Python/Django разработчик",
+      "skills": [
+        {
+          "surface": "Python",
+          "required": true,
+          "canonicalId": null
+        },
+        {
+          "surface": "Django",
+          "required": true,
+          "canonicalId": null
+        }
+      ],
+      "seniority": null,
+      "hardConstraints": {},
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "SEARCH"
+    },
+    "q21": {
+      "rewrittenQuery": "Хочу работать с данными, но чтобы это было связано с медициной",
+      "role": "специалист по данным (data-специалист)",
+      "skills": [],
+      "seniority": null,
+      "hardConstraints": {},
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "CAREER_ADVICE"
+    },
+    "q22": {
+      "rewrittenQuery": "Ищу вакансии, где можно помогать людям и работать с техникой. Название должности не важно, главное — содержание работы: помощь людям и разбор/обслуживание технических устройств.",
+      "role": null,
+      "skills": [],
+      "seniority": null,
+      "hardConstraints": {},
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "SEARCH"
+    },
+    "q23": {
+      "rewrittenQuery": "Ищу спокойную работу, связанную с цифрами и таблицами, удалённо",
+      "role": "работа с цифрами и таблицами",
+      "skills": [],
+      "seniority": null,
+      "hardConstraints": {
+        "workFormat": [
+          "REMOTE"
+        ]
+      },
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "SEARCH"
+    },
+    "q24": {
+      "rewrittenQuery": "Интересно собирать компьютеры и объяснять это другим",
+      "role": null,
+      "skills": [],
+      "seniority": null,
+      "hardConstraints": {},
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "CAREER_ADVICE"
+    },
+    "q25": {
+      "rewrittenQuery": "Хочу работать в пищевой сфере рядом с едой, но не в качестве повара у плиты — подскажи варианты профессий и направлений в пищевой индустрии, где не нужно готовить весь день",
+      "role": "специалист пищевой сферы (не повар)",
+      "skills": [],
+      "seniority": "JUNIOR",
+      "hardConstraints": {},
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "CAREER_ADVICE"
+    },
+    "q26": {
+      "rewrittenQuery": "Куда можно вырасти с позиции джуна-тестировщика (QA)? Как карьерные пути, повышение грейда и смежные роли?",
+      "role": "тестировщик (QA)",
+      "skills": [],
+      "seniority": "JUNIOR",
+      "hardConstraints": {},
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "CAREER_ADVICE"
+    },
+    "q27": {
+      "rewrittenQuery": "Найди вакансии, связанные с поддержкой пользователей, но требующие на один дополнительный навык сверх базового набора (уровень чуть выше обычной техподдержки).",
+      "role": "специалист поддержки пользователей",
+      "skills": [
+        {
+          "surface": "навыки технической поддержки пользователей",
+          "required": true,
+          "canonicalId": null
+        }
+      ],
+      "seniority": "MIDDLE",
+      "hardConstraints": {},
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "REFINE"
+    },
+    "q28": {
+      "rewrittenQuery": "Куда логично развиваться дальше после стажировки в маркетинге?",
+      "role": "стажёр в маркетинге",
+      "skills": [],
+      "seniority": "JUNIOR",
+      "hardConstraints": {},
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "CAREER_ADVICE"
+    },
+    "q29": {
+      "rewrittenQuery": "Что учить бариста, чтобы перейти на работу в офис",
+      "role": "офисный специалист (не определён конкретно)",
+      "skills": [],
+      "seniority": "JUNIOR",
+      "hardConstraints": {},
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "CAREER_ADVICE"
+    },
+    "q30": {
+      "rewrittenQuery": "Какие карьерные пути роста доступны junior-разработчику на Python в Минске: направления развития, специализации и требования для перехода на следующий уровень?",
+      "role": "Junior Python-разработчик",
+      "skills": [],
+      "seniority": "JUNIOR",
+      "hardConstraints": {
+        "location": [
+          "Минск"
+        ]
+      },
+      "softConstraints": {},
+      "complexity": "SIMPLE",
+      "intentType": "CAREER_ADVICE"
+    }
+  }
+}

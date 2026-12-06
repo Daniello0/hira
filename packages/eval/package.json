@@ -5,6 +5,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "eval": "node dist/cli.js",
+    "health": "node dist/health-cli.js",
+    "intents-init": "node dist/intents-init-cli.js",
     "pool": "node dist/pool-cli.js",
     "qrels-init": "node dist/qrels-init-cli.js"
   },

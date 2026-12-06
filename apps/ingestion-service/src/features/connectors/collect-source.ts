@@ -32,6 +32,9 @@ export interface CollectResult {
   failures: CollectFailure[];
 }
 
+/** Optional handler: each vacancy is delivered as soon as its detail page is parsed. */
+export type CollectChunk = (raw: RawVacancy) => Promise<void>;
+
 /** Thrown when a capped source used up its daily request budget. */
 export class RequestCapReached extends Error {
   constructor() {
@@ -46,6 +49,7 @@ export class RequestCapReached extends Error {
 export async function collectSource(
   source: VacancySource,
   input: CollectInput,
+  onChunk?: CollectChunk,
 ): Promise<CollectResult> {
   if (!isSourceEnabled(source, input.env ?? process.env)) {
     throw new Error(disabledMessage(source));
@@ -54,13 +58,35 @@ export async function collectSource(
   const paced = pacedFor(connector, input);
   const robots = await readRobots(paced, connector.origin);
   assertDetailPathAllowed(connector, robots);
-  const listed = await collectRefs(connector, paced, robots);
-  const details = await readDetails(connector, paced, listed.refs);
-  return {
-    raws: details.raws,
-    failures: details.failures,
-    truncated: listed.truncated || details.capped,
-  };
+  return collectListed(connector, paced, robots, input.limit, onChunk);
+}
+
+async function collectListed(
+  connector: VacancyConnector,
+  input: CollectInput,
+  robots: string | null,
+  limit: number,
+  onChunk?: CollectChunk,
+): Promise<CollectResult> {
+  const refs = new Map<string, RawVacancyRef>();
+  const failures: CollectFailure[] = [];
+  const raws: RawVacancy[] = [];
+  let truncated = false;
+  let capped = false;
+  for (const [index, query] of connector.queries.entries()) {
+    if (refs.size >= limit) {
+      truncated = true;
+      break;
+    }
+    const walk = { connector, input, robots, query, first: index === 0 };
+    const listed = await collectQuery(walk, refs);
+    truncated = truncated || listed.truncated;
+    const details = await readDetails(connector, input, listed.fresh, onChunk, raws);
+    failures.push(...details.failures);
+    capped = details.capped;
+    if (capped) break;
+  }
+  return { raws, failures, truncated: truncated || capped };
 }
 
 /** Detail pages are read for every card, so a source whose robots.txt forbids them stops here. */
@@ -82,24 +108,9 @@ export function shouldRetry(status: number, attempt: number): boolean {
   return attempt === 0 && (status === 429 || status === 503);
 }
 
-interface ListedRefs {
-  refs: RawVacancyRef[];
+interface ListedQuery {
+  fresh: RawVacancyRef[];
   truncated: boolean;
-}
-
-async function collectRefs(
-  connector: VacancyConnector,
-  input: CollectInput,
-  robots: string | null,
-): Promise<ListedRefs> {
-  const refs = new Map<string, RawVacancyRef>();
-  let truncated = false;
-  for (const [index, query] of connector.queries.entries()) {
-    if (refs.size >= input.limit) return { refs: [...refs.values()], truncated: true };
-    const walk = { connector, input, robots, query, first: index === 0 };
-    truncated = (await collectQuery(walk, refs)) || truncated;
-  }
-  return { refs: [...refs.values()], truncated };
 }
 
 interface QueryWalk {
@@ -110,20 +121,23 @@ interface QueryWalk {
   first: boolean;
 }
 
-/** Reads the pages of one query. Returns true when cards were left unread. */
-async function collectQuery(walk: QueryWalk, refs: Map<string, RawVacancyRef>): Promise<boolean> {
+/** Reads one query's list pages. Returns cards newly seen on this query. */
+async function collectQuery(walk: QueryWalk, refs: Map<string, RawVacancyRef>): Promise<ListedQuery> {
+  const added: RawVacancyRef[] = [];
   for (let page = 0; page < MAX_LIST_PAGES; page += 1) {
     const path = allowedListPath(walk, page);
-    if (path === null) return false;
+    if (path === null) return { fresh: added, truncated: false };
     const html = await readListPage(walk, path, page);
-    if (html === null) return true;
+    if (html === null) return { fresh: added, truncated: true };
     const fresh = walk.connector
       .parseList(html, walk.query)
       .filter((ref) => !refs.has(ref.externalId));
-    if (fresh.length === 0) return false;
-    if (addUpToLimit(refs, fresh, walk.input.limit)) return true;
+    if (fresh.length === 0) return { fresh: added, truncated: false };
+    if (appendUpToLimit(refs, fresh, added, walk.input.limit)) {
+      return { fresh: added, truncated: true };
+    }
   }
-  return true;
+  return { fresh: added, truncated: true };
 }
 
 function allowedListPath(walk: QueryWalk, page: number): string | null {
@@ -147,14 +161,16 @@ async function readListPage(walk: QueryWalk, path: string, page: number): Promis
 }
 
 /** Adds cards until the limit. Returns true when a card did not fit. */
-function addUpToLimit(
+function appendUpToLimit(
   refs: Map<string, RawVacancyRef>,
   fresh: readonly RawVacancyRef[],
+  added: RawVacancyRef[],
   limit: number,
 ): boolean {
   for (const ref of fresh) {
     if (refs.size >= limit) return true;
     refs.set(ref.externalId, ref);
+    added.push(ref);
   }
   return false;
 }
@@ -169,15 +185,19 @@ async function readDetails(
   connector: VacancyConnector,
   input: CollectInput,
   refs: readonly RawVacancyRef[],
+  onChunk: CollectChunk | undefined,
+  sink: RawVacancy[],
 ): Promise<DetailResult> {
-  const result: DetailResult = { raws: [], failures: [], capped: false };
+  const result: DetailResult = { raws: sink, failures: [], capped: false };
   for (const ref of refs) {
     try {
       const html = await readText(
         input,
         `${connector.origin}${connector.detailPath(ref.externalId)}`,
       );
-      result.raws.push(connector.parseDetail(html, ref));
+      const raw = connector.parseDetail(html, ref);
+      if (onChunk === undefined) result.raws.push(raw);
+      else await onChunk(raw);
     } catch (error) {
       if (error instanceof RequestCapReached) return { ...result, capped: true };
       result.failures.push({ externalId: ref.externalId, message: messageOf(error) });

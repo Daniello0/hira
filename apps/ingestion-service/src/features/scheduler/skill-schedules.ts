@@ -9,12 +9,10 @@ import {
   JOB_GRAPH,
   STAGE_SOURCES,
 } from '../ingestion.constants';
-import { cronJobId, type EnqueueOptions } from './cron-job-id';
-import type { CronRegistrar } from './schedules';
+import type { EnqueueOptions } from './cron-job-id';
 import { isSkillExtractionEnabled } from './skill-flags';
 
-export interface SkillIndexSchedule {
-  expression: string;
+export interface SkillIndexPipeline {
   queue: string;
   jobType: string;
   sources: readonly VacancySource[];
@@ -29,49 +27,37 @@ export interface SkillIndexQueue {
   add(queue: string, job: SkillIndexJob, options?: EnqueueOptions): Promise<void>;
 }
 
-/** Skill extraction, vacancy embeddings, and the nightly graph refresh. */
-export function skillIndexSchedules(): SkillIndexSchedule[] {
+/** Skill extraction, vacancy embeddings, and graph refresh — each runs continuously. */
+export function skillIndexPipelines(): SkillIndexPipeline[] {
   return [
-    schedule('*/15 * * * *', EXTRACT_SKILLS_QUEUE, JOB_EXTRACT_SKILLS, STAGE_SOURCES),
-    schedule('*/15 * * * *', EMBED_QUEUE, JOB_EMBED, STAGE_SOURCES),
-    schedule('0 4 * * *', GRAPH_QUEUE, JOB_GRAPH, []),
+    pipeline(EXTRACT_SKILLS_QUEUE, JOB_EXTRACT_SKILLS, STAGE_SOURCES),
+    pipeline(EMBED_QUEUE, JOB_EMBED, STAGE_SOURCES),
+    pipeline(GRAPH_QUEUE, JOB_GRAPH, []),
   ];
 }
 
-/**
- * Registers cron callbacks that only enqueue skill and embed work. Disabled sources and,
- * with `SKILL_EXTRACTION_ENABLED=false`, the extraction ticks are skipped at fire time.
- */
-export function registerSkillIndexCron(
-  cron: CronRegistrar,
-  queue: SkillIndexQueue,
+/** One queued job per enabled source (plus a single graph job). */
+export function skillPipelineJobs(
   env: NodeJS.ProcessEnv = process.env,
-): void {
-  for (const item of skillIndexSchedules()) {
-    cron.schedule(item.expression, () => enqueue(queue, item, env));
+): Array<{ queue: string; job: SkillIndexJob }> {
+  const jobs: Array<{ queue: string; job: SkillIndexJob }> = [];
+  for (const item of skillIndexPipelines()) {
+    if (item.jobType === JOB_EXTRACT_SKILLS && !isSkillExtractionEnabled(env)) continue;
+    if (item.sources.length === 0) {
+      jobs.push({ queue: item.queue, job: { jobType: item.jobType } });
+      continue;
+    }
+    for (const source of item.sources.filter((one) => isSourceEnabled(one, env))) {
+      jobs.push({ queue: item.queue, job: { jobType: item.jobType, source } });
+    }
   }
+  return jobs;
 }
 
-function schedule(
-  expression: string,
+function pipeline(
   queue: string,
   jobType: string,
   sources: readonly VacancySource[],
-): SkillIndexSchedule {
-  return { expression, queue, jobType, sources };
-}
-
-function enqueue(queue: SkillIndexQueue, item: SkillIndexSchedule, env: NodeJS.ProcessEnv): void {
-  if (item.jobType === JOB_EXTRACT_SKILLS && !isSkillExtractionEnabled(env)) return;
-  if (item.sources.length === 0) {
-    void queue.add(item.queue, { jobType: item.jobType }, { jobId: cronJobId(item.jobType) });
-    return;
-  }
-  for (const source of item.sources.filter((one) => isSourceEnabled(one, env))) {
-    void queue.add(
-      item.queue,
-      { source, jobType: item.jobType },
-      { jobId: cronJobId(item.jobType, source) },
-    );
-  }
+): SkillIndexPipeline {
+  return { queue, jobType, sources };
 }

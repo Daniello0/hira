@@ -1,8 +1,9 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { IntentType, QueryComplexity, type RetrievalRequest, type RetrievalResponse } from '@hira/contracts';
+import type { RetrievalRequest, RetrievalResponse } from '@hira/contracts';
 import { BENCHMARK_ABLATIONS } from './features/benchmark/ablation-config';
 import { loadQueries, type BenchmarkQuery } from './features/benchmark/load-benchmark';
+import { intentForQuery, resolveEvalIntents } from './features/benchmark/resolve-eval-intent';
 import { selectJudgmentPairs } from './features/benchmark/select-judgment-pairs';
 
 const ROOT = path.resolve(__dirname, '../../..');
@@ -14,13 +15,18 @@ const TARGET_PAIRS = 100;
  * Does not call the LLM. Requires retrieval-service and `INTERNAL_API_TOKEN`.
  */
 async function main(): Promise<void> {
+  const args = process.argv.slice(2);
   const queries = loadQueries(path.join(ROOT, 'benchmark/queries.json'));
+  const intentCtx = resolveEvalIntents(
+    queries.map((query) => query.id),
+    args,
+  );
   const baseUrl = process.env.RETRIEVAL_URL?.trim() || 'http://127.0.0.1:4001';
   const token = process.env.INTERNAL_API_TOKEN?.trim() ?? '';
   if (token.length === 0) throw new Error('Set INTERNAL_API_TOKEN. The script does not read .env.');
   const pools = new Map<string, string[]>();
   const queryText = new Map(queries.map((query) => [query.id, query.text]));
-  for (const query of queries) pools.set(query.id, await poolForQuery(query, baseUrl, token));
+  for (const query of queries) pools.set(query.id, await poolForQuery(query, baseUrl, token, intentCtx));
   const pairs = selectJudgmentPairs(pools, TARGET_PAIRS);
   const outPath = path.join(ROOT, 'benchmark/qrels-pool.json');
   mkdirSync(path.dirname(outPath), { recursive: true });
@@ -50,12 +56,13 @@ async function poolForQuery(
   query: BenchmarkQuery,
   baseUrl: string,
   token: string,
+  intentCtx: ReturnType<typeof resolveEvalIntents>,
 ): Promise<string[]> {
   const merged: string[] = [];
   const seen = new Set<string>();
   for (const config of BENCHMARK_ABLATIONS) {
     if (config.options.rerank === true) continue;
-    const ids = await searchTop(query, config.options, baseUrl, token);
+    const ids = await searchTop(query, config.options, baseUrl, token, intentCtx);
     for (const id of ids.slice(0, POOL_TOP_K)) {
       if (seen.has(id)) continue;
       seen.add(id);
@@ -70,18 +77,10 @@ async function searchTop(
   options: RetrievalRequest['options'],
   baseUrl: string,
   token: string,
+  intentCtx: ReturnType<typeof resolveEvalIntents>,
 ): Promise<string[]> {
   const body: RetrievalRequest = {
-    intent: {
-      rewrittenQuery: query.text,
-      role: null,
-      skills: [],
-      seniority: null,
-      hardConstraints: {},
-      softConstraints: {},
-      complexity: QueryComplexity.Simple,
-      intentType: IntentType.Search,
-    },
+    intent: intentForQuery(intentCtx, query.id, query.text),
     limit: POOL_TOP_K,
     options,
   };

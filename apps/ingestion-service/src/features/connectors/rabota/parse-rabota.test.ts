@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseRabotaList, parseRabotaVacancy } from './parse-rabota';
+import { parseRabotaCatalogPaths, parseRabotaList, parseRabotaVacancy } from './parse-rabota';
+import { rabotaConnector } from './rabota.connector';
 
 const LIST = `
 <article data-qa="vacancy-serp__vacancy">
@@ -29,6 +30,17 @@ const DETAIL = `
 `;
 
 describe('rabota.by parser', () => {
+  it('collects path-only catalog links for extra list queries', () => {
+    const html = `<a href="/vacancies/programmist">IT</a><a href="/vacancies/polnaya_zanyatost?area=16">bad</a><a href="/vacancies/1-2">sched</a>`;
+    expect(parseRabotaCatalogPaths(html)).toEqual(['/vacancies/1-2', '/vacancies/programmist']);
+  });
+
+  it('does not paginate list pages with query strings', () => {
+    expect(rabotaConnector.listPath('/search/vacancy', 0)).toBe('/search/vacancy');
+    expect(rabotaConnector.listPath('/search/vacancy', 1)).toBeNull();
+    expect(rabotaConnector.queries.length).toBeGreaterThan(50);
+  });
+
   it('reads a search card and skips a promoted card', () => {
     expect(parseRabotaList(LIST)).toEqual([
       {
