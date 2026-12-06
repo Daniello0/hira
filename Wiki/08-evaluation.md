@@ -106,21 +106,21 @@ nDCG@10 выбран основной метрикой: он учитывает 
 
 Центральный результат главы 4. Каждая строка — отдельная конфигурация через `options` в `POST /internal/v1/search`.
 
-**Две подтаблицы (2026-12-06, Q43-A):** **standalone** (`eval --standalone`) — изоляция retrieval; **cached** (`benchmark/intents.json`) — как в продукте. Основная для выводов о Hira — **cached**; standalone — сравнение веток без LLM-фильтров. См. [ch4-tables-2026-12-06.md](../Записка/evidence/ch4-tables-2026-12-06.md). На coursework-стенде **`tei` = MiniLM-384** + **`tei-rerank`** вместе (ADR-070); dense в поиске — через MiniLM и колонку `embedding_minilm`; **`tei-rerank`** — только шаг реранка в строках 7–8.
+**Две подтаблицы (2026-12-06, Q43-A):** **standalone** (`eval --standalone`) — изоляция retrieval; **cached** (`benchmark/intents.json`) — как в продукте. Основная для выводов о Hira — **cached**; standalone — сравнение веток без LLM-фильтров. **Канонический A2:** stamp `2026-12-06T12-15-09-828Z` (цифры в таблице ниже). На coursework-стенде **`tei` = MiniLM-384** + **`tei-rerank`** вместе (ADR-070).
 
 | № | Конфигурация | nDCG@10 | Recall@50 | MRR | p95, мс |
 |---|---|---|---|---|---|
-| 0 | **Слабый dense-only**: MiniLM-384, только dense, без реранка, доменный буст | | | | |
-| 1a | Только лексическая: BM25 (`pg_textsearch`) | | | | |
+| 0 | **Слабый dense-only**: MiniLM-384, только dense, без реранка, доменный буст | 0.035 | 0.117 | 0.054 | 2407 |
+| 1a | Только лексическая: BM25 (`pg_textsearch`) | **0.238** | 0.375 | 0.269 | 5084 |
 | 1b | *(исключено ADR-064)* sparse BGE-M3 | — | — | — | — |
 | 1c | *(исключено ADR-064)* BM25 + sparse BGE-M3 | — | — | — | — |
-| 2 | Только плотная, MiniLM-384 | | | | |
+| 2 | Только плотная, MiniLM-384 | 0.035 | 0.108 | 0.053 | 1709 |
 | 3 | Только плотная, BGE-M3-1024 *(вне автопрогона ADR-070; цифры — 2026-12-01 standalone)* | | | | |
-| 4 | Только графовая | | | | |
-| 5 | Lexical + Dense, RRF | | | | |
-| 6 | Lexical + Dense + Graph, RRF | | | | |
-| 7 | **Полный: (6) + cross-encoder реранк (`bge-reranker-v2-m3`, top-20)** | | | | |
-| 8 | (7) + персонализация | | | | |
+| 4 | Только графовая | 0.000 | 0.000 | 0.000 | 131446 |
+| 5 | Lexical + Dense, RRF | 0.075 | 0.322 | 0.118 | 5126 |
+| 6 | Lexical + Dense + Graph, RRF | 0.075 | 0.322 | 0.118 | 137021 |
+| 7 | **Полный: (6) + cross-encoder реранк (`bge-reranker-v2-m3`, top-20)** | 0.075 | 0.322 | 0.118 | 180939 |
+| 8 | (7) + персонализация | 0.075 | 0.322 | 0.118 | 183615 |
 
 Конфигурации **0, 2, 5–8** требуют колонки `embedding_minilm` и TEI MiniLM на `tei` (ADR-070; профиль `tei-minilm` не обязателен). Строки **1b, 1c** и **3** в автоматическом бенчмарке **не участвуют** (ADR-064, ADR-070); лексика — **1a** (BM25). Целевой прод — BM25 + dense BGE-M3 + граф (ADR-003). `BENCHMARK_ABLATIONS` — **8** конфигов (`npm run eval` без `--config`). Смена энкодера в гл. 4: **2** vs **3** (строка **3** — отдельный исторический прогон на BGE). См. [02-retrieval-layer.md](02-retrieval-layer.md), п. 4.0.
 
@@ -154,7 +154,7 @@ nDCG@10 выбран основной метрикой: он учитывает 
 
 ### Замер eval (retrieval-only, 2026-12-01)
 
-End-to-end **`POST /internal/v1/search`** на 30 запросов (без LLM): [eval-latency-2026-12-01.md](../Записка/evidence/eval-latency-2026-12-01.md). Пример: BM25 **p95 ~219 ms**, dense BGE-M3 **~261 ms**, MiniLM baseline **~1765 ms** (тяжёлый путь в конфиге 0). **tei-rerank** при замере остановлен (ADR-065).
+Черновик **2026-12-01** (standalone, BGE на `tei`, без rerank): BM25 **p95 ~219 ms**, dense BGE **~261 ms**. **A2 2026-12-06** (cached, ADR-070): **7/8** p95 **~181–184 s** (CPU rerank); **1a** p95 **~5 s** с constraints — см. stamp `2026-12-06T12-15-09-828Z` в `benchmark/results/`.
 
 ### Разбиение латентности (продукт)
 

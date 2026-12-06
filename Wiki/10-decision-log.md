@@ -889,7 +889,7 @@
 
 **Контекст.** Абляции **1b/1c** требуют `sparse_embedding` на ~11k вакансий. TEI cpu-1.9 не отдаёт BGE-M3 lexical weights (ADR-063). Offline FlagEmbedding на CPU даёт **~2–3 суток** и высокую нагрузку; в пуле qrels sparse-строки и так не участвовали.
 
-**Решение.** В **главе 4** и бенчмарке **не** гоняем **1b/1c** и **не** заполняем `sparse_embedding` для снимка. Лексическое сравнение — **1a** (BM25). Смена dense-энкодера — **2** (MiniLM) vs **3** (BGE-M3). Код sparse в retrieval/ingestion и колонка в БД **остаются** (опционально `TEI_SPARSE_URL`), но вне scope оценки. `npm run eval` и `npm run eval:pool` — только `BENCHMARK_ABLATIONS` (9 строк). Offline-скрипт sparse удалён из репозитория.
+**Решение.** В **главе 4** и бенчмарке **не** гоняем **1b/1c** и **не** заполняем `sparse_embedding` для снимка. Лексическое сравнение — **1a** (BM25). Смена dense-энкодера — **2** (MiniLM) vs **3** (BGE-M3). Код sparse в retrieval/ingestion и колонка в БД **остаются** (опционально `TEI_SPARSE_URL`), но вне scope оценки. `npm run eval` и `npm run eval:pool` — только `BENCHMARK_ABLATIONS` (8 строк с ADR-070, без **3**). Offline-скрипт sparse удалён из репозитория.
 
 **Последствия.** Полная таблица в [08-evaluation.md](08-evaluation.md) сохраняется для справки; строки 1b/1c помечены «исключено». [08-evaluation-prep.md](08-evaluation-prep.md) и [LABELING.md](../benchmark/LABELING.md) — только MiniLM + BM25/dense/graph. При дипломе sparse можно вернуть отдельным ADR.
 

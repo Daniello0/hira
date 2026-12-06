@@ -20,7 +20,7 @@ This replaces the 2026 solution (Streamlit + FastAPI + Sentence-BERT bi-encoder 
 - **Microservices:** Express (`retrieval-service`, `llm-service`, `ingestion-service`)
 - **ORM:** TypeORM
 - **Database:** PostgreSQL 17 + pgvector + pg_trgm (local)
-- **Neural core:** `BAAI/bge-m3` (1024d encoder) + `BAAI/bge-reranker-v2-m3` (568M cross-encoder, ADR-022), served via Hugging Face TEI on CPU. A ~278M reranker is an ablation only.
+- **Neural core (target):** `BAAI/bge-m3` (1024d) + `BAAI/bge-reranker-v2-m3` (ADR-022) via TEI on CPU. **Compose default (coursework):** MiniLM-384 on `tei` + same reranker (ADR-070). ~278M reranker is ablation-only wording elsewhere.
 - **LLM:** OpenRouter (dev + prod); models with `json_schema` support, paid if needed
 - **Cache & queues:** Redis (LLM cache, BullMQ, rate limiting)
 - **Validation:** class-validator, class-transformer, Yup

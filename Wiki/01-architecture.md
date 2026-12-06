@@ -1,6 +1,6 @@
 # 01. Архитектура системы
 
-Статус: черновик · Последнее обновление: 2026-10-18
+Статус: черновик · Последнее обновление: 2026-12-06
 
 ---
 
@@ -133,7 +133,7 @@ cd Wiki/diagrams && dot -Tpng -Gdpi=150 architecture.dot -o architecture.png
 
 ### 2.6 `embedding-runtime` — Hugging Face Text Embeddings Inference
 
-Два контейнера TEI (CPU-образ), по одной модели. `tei` поднимает энкодер `BAAI/bge-m3` (`/embed`), `tei-rerank` — `BAAI/bge-reranker-v2-m3` (`/rerank`). Ingestion зависит только от `tei`; `tei-rerank` нужен `retrieval-service`. Внутри сети Compose оба слушают порт 80. Арена батча — 8192 токена, контекст обеих моделей. Формат весов — [ADR-034](10-decision-log.md). Это позволяет не писать ни строчки Python и при этом использовать современные модели.
+Два контейнера TEI (CPU-образ), по одной модели. **Целевой** энкодер — `BAAI/bge-m3` (ADR-003); в **`docker-compose.yml` по умолчанию** на `tei` — **MiniLM-384**, чтобы на стенде 32 ГБ embed и `tei-rerank` (`BAAI/bge-reranker-v2-m3`, `/rerank`) поднимались вместе ([ADR-070](10-decision-log.md)). Ingestion пишет MiniLM в `embedding_minilm`; колонка `vacancies.embedding` (BGE-1024) на coursework-стеке не перезаписывается. `tei-rerank` нужен только `retrieval-service`. Внутри сети оба слушают порт 80. Реранкер — арена 8192; MiniLM на `tei` — 512. Формат весов — [ADR-034](10-decision-log.md).
 
 Машина разработки — Intel i9-9880H, инференс только на CPU. Prod-реранкер — `BAAI/bge-reranker-v2-m3` (ADR-022): на top-20 это несколько секунд, и это принято. Модель ~278M — абляция, не прод. Подробности — [02-retrieval-layer.md](02-retrieval-layer.md), п. 4.2.
 
