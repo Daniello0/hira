@@ -25,7 +25,7 @@
 | 13 | **Frontend: чат, стриминг, вызов** | Next.js, dark EN UI, SSE, vacancy cards, match explanation, экран Call, spinner «Searching…» | **90** |
 | 14 | **Frontend: профиль, библиотека, избранное, billing** | Profile, library, favorites, memory, mock `/billing` | **90** |
 | 15 | **Ingestion: источники 4–6** | **Курс:** praca.by. LinkedIn/Indeed в коде, **вне scope** курсовой (ADR-066) | **70** |
-| 16 | **Экспериментальная оценка** | ADR-070: MiniLM на `tei` + `tei-rerank`; `intents.json`; полный eval A2 после stable stack (Q42–Q43) | **84** |
+| 16 | **Экспериментальная оценка** | ADR-070 + полный A2 `2026-12-06T12-15-09-828Z` (8 конф., 7/8 без ошибок); Q43 текст/категории | **86** |
 | 17 | **Интеграция и подготовка к защите** | Runbook; Vitest по конвенции (ADR-069, без цели 70%); ручное E2E + evidence при записке (Q45) | **50** |
 
 ---
