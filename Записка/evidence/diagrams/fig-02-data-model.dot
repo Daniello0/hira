@@ -1,0 +1,25 @@
+digraph Fig02 {
+  rankdir=LR;
+  bgcolor="#ffffff";
+  fontname="Helvetica";
+  node [shape=box, style=rounded, fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=9];
+
+  user [label="ПОЛЬЗОВАТЕЛЬ"];
+  chat [label="ДИАЛОГ"];
+  msg [label="СООБЩЕНИЕ"];
+  mem [label="ПАМЯТЬ"];
+  doc [label="ДОКУМЕНТ"];
+  fav [label="ИЗБРАННОЕ"];
+  vac [label="ВАКАНСИЯ"];
+  skill [label="НАВЫК"];
+
+  user -> chat [label="ведёт"];
+  chat -> msg [label="содержит"];
+  user -> mem [label="хранит"];
+  user -> doc [label="хранит"];
+  user -> fav [label="сохраняет"];
+  fav -> vac [label="указывает на"];
+  user -> skill [label="профиль"];
+  vac -> skill [label="сопоставлена"];
+}
