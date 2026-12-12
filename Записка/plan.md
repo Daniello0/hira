@@ -6,7 +6,7 @@ The deliverable of the writing phase is Markdown in this folder. Typesetting int
 
 Quality bar: the 2026 note in `Прошлый курсач/Курсовая_Вторая.pdf` (81 pages, 14 figures, 2 tables, 2 appendices, 17 sources, five chapters). This note should match that shape and be slightly stronger: a real ablation table, graded relevance, and claims that match the running Hira code. The department order in `Стили-ГРГУ/` is the formatting and front-matter checklist (title page, assignment, Russian abstract, English abstract, contents, optional abbreviations, introduction, body, conclusion, sources, appendices). The 2026 five-chapter shape wins over the generic “three chapters” line in that order, because last year’s accepted note is the bar (Wiki Q25).
 
-Topic, as recorded with the supervisor: «Разработка веб-приложения на основе RAG-архитектуры для автоматизированного подбора вакансий». Product name: Hira. Diploma-only scope (MCP, auto-apply) stays out of the note except as future work. Source of product facts: `Wiki/`. A sentence that Wiki does not support is not written.
+Topic, as recorded with the supervisor: «Разработка веб-приложения на основе RAG-архитектуры для автоматизированного подбора вакансий». Product name: Hira. The name is not carried into the note. Diploma-only scope (MCP, auto-apply) stays out of the note except as future work. Source of product facts: `Wiki/`. A sentence that Wiki does not support is not written.
 
 Language of the note: Russian, same register as 2026. Identifiers stay in English. This plan is in English so later agents can follow it without re-deciding the process.
 
@@ -26,7 +26,7 @@ Language of the note: Russian, same register as 2026. Identifiers stay in Englis
 | Live chat, file draft, and search were not exercised with TEI and OpenRouter up | progress, 2026-10-24 | Screenshots and the “it works” chapter need one honest pass. |
 | Sparse BGE-M3 and a MiniLM-384 index | `Wiki/08-evaluation.md` rows 0, 1b, 1c, 2 | Ablation table is empty without them. |
 | OpenRouter model that supports `json_schema` | `Wiki/09-open-questions.md` | Name the model that was actually used. Do not leave “a large language model”. |
-| Vitest on `features/` ≥ 70% | `Wiki/00-vision-and-scope.md` §5 | The note’s testing paragraph. Do not claim the percentage before it is measured. |
+| Vitest coverage threshold | **Removed** for the course work (ADR-069). Optional factual % from evidence. | Testing paragraph: conventions + manual E2E (Q45). |
 | Manual relevance labels | `Wiki/08-evaluation.md` §2 | About 30 queries × ~30 pooled vacancies. The author labels them. Agents do not invent qrels. |
 
 Already in good shape and safe to describe once re-checked: auth, llm-service, TEI CPU benchmark (`cpu-tei-benchmark/`), ingestion for rabota.by / GSZ / Habr Career, lexical + dense + graph + RRF + `bge-reranker-v2-m3`, search orchestration, memory, library, call backend, and the ChatGPT-like web UI.
@@ -59,7 +59,7 @@ With TEI healthy and the OpenRouter key available, walk the scenarios from `Wiki
 6. View and delete a memory fact.
 7. LLM provider off: vacancy cards still return, prose degrades.
 
-Also open library, call, billing (mock), and settings. Save screenshots and a one-line result per scenario (pass, or the exact failure). Failures are product bugs, fixed before the note describes the screen.
+Also open library, call, and settings. Do not describe the billing page in the note. Save screenshots and a one-line result per scenario (pass, or the exact failure). Failures are product bugs, fixed before the note describes the screen.
 
 ### 1.3 Corpus and indexes
 
@@ -169,8 +169,8 @@ Shared rules for B1–B4:
 
 | Agent | Job |
 |---|---|
-| C1 Facts | Diff every numeric and behavioral claim against `code-notes.md`, `experiment-notes.md`, and Wiki. Delete or mark anything unsupported. Check that mock billing, CPU latency, the LinkedIn and Indeed robots.txt exception, and author-labeled qrels are stated as they are. |
-| C2 Prose | After C1. Unify terms with Wiki (Hira, not JobFinder; hybrid retrieval, not “AI search”). Match the 2026 voice: full sentences, no blog tone, no English mixed into Russian sentences except terms. Cut repeated paragraphs. Check that introduction tasks, chapter titles, and conclusion items are the same list. |
+| C1 Facts | Diff every numeric and behavioral claim against `code-notes.md`, `experiment-notes.md`, and Wiki. Delete or mark anything unsupported. Check that CPU latency, the LinkedIn and Indeed robots.txt exception, and author-labeled qrels are stated as they are. Do not carry the product name, the billing page, or plan changes into the note. |
+| C2 Prose | After C1. Unify terms with the subject (not JobFinder and not the product name; hybrid retrieval, not “AI search”). Match the 2026 voice: full sentences, no blog tone, no English mixed into Russian sentences except terms. Cut repeated paragraphs. Check that introduction tasks, chapter titles, and conclusion items are the same list. |
 
 ### Phase D — final check (one agent)
 
