@@ -1,4 +1,4 @@
-import type { RelaxationStep, SkillMention } from '@hira/contracts';
+import type { DenseEncoder, RelaxationStep, SkillMention } from '@hira/contracts';
 import type { FusedHit } from '../fusion/rrf-fusion';
 import type { LinkedSkill } from '../graph/link-query-skill';
 import type { SearchFilters } from './hard-filters';
@@ -81,12 +81,28 @@ function reusingPorts(search: BranchSearch): BranchSearch {
   let linked: Promise<LinkedSkill[]> | undefined;
   return {
     searchBm25: (query, filters) => search.searchBm25(query, filters),
-    searchDense: (vector, filters) => search.searchDense(vector, filters),
+    searchDense: (vector, filters, mode) => search.searchDense(vector, filters, mode),
     searchGraph: (ids, filters) => search.searchGraph(ids, filters),
-    embedQuery: (text) => remembered(vectors, text, () => search.embedQuery(text)),
+    embedQuery: (text, encoder) =>
+      remembered(vectors, embedKey(text, encoder), () => search.embedQuery(text, encoder)),
+    ...sparsePorts(search),
     resolveSkills: (mentions: readonly SkillMention[]) =>
       (linked ??= search.resolveSkills(mentions)),
   };
+}
+
+function sparsePorts(search: BranchSearch): Partial<BranchSearch> {
+  const embedSparse = search.embedSparse;
+  const searchSparse = search.searchSparse;
+  if (embedSparse === undefined || searchSparse === undefined) return {};
+  return {
+    embedSparse: (text) => embedSparse(text),
+    searchSparse: (vector, filters) => searchSparse(vector, filters),
+  };
+}
+
+function embedKey(text: string, encoder: DenseEncoder | undefined): string {
+  return `${encoder ?? ''}:${text}`;
 }
 
 function remembered<T>(

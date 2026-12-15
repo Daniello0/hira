@@ -1,12 +1,12 @@
 # Progress Log
 
-Статус: активен · Последнее обновление: 2026-10-31 (интерфейс по образцу ChatGPT)
+Статус: активен · Последнее обновление: 2026-12-06 (ADR-070, A2 eval)
 
 Журнал этапов разработки продукта. Обновляется по мере выполнения — меняй **%** в последней колонке и дату в шапке.
 
 **Ориентир защиты:** через 2–3 месяца (декабрь 2026 – январь 2027).  
 **Политика (ADR-022):** качество и новизна > скорость; мощные модели; индексация overnight; latency на CPU — не блокер.  
-**Общий прогресс (среднее по этапам):** ~81%
+**Общий прогресс (среднее по этапам):** ~86%
 
 | # | Этап | Ключевые deliverables | % |
 |---|---|---|---|
@@ -17,16 +17,16 @@
 | 5 | **llm-service** | OpenRouter, `/understand` + json_schema, `/generate` (SSE), Redis cache, ретраи | **100** |
 | 6 | **embedding-runtime + CPU benchmark** | FP32 benchmark ✅ [`cpu-tei-benchmark/`](../cpu-tei-benchmark/); prod: TEI + **BGE-M3 + bge-reranker-v2-m3** в обычном Compose, без профиля ([ADR-033](10-decision-log.md)); арена 8192. Реранкер становится healthy раньше энкодера. 2026-10-17 оба живы вместе: `/embed` 1024 FP32, `/rerank` с оценкой ([ADR-034](10-decision-log.md)), `retrieval-service` `GET /health/ready` — 200 | **100** |
 | 7 | **Ingestion: источники 1–3** | rabota.by (публичные страницы, [ADR-035](10-decision-log.md)), ГСЗ, Хабр Карьера; normalize, курс НБ РБ на календарные сутки Минска, dedupe simhash, BullMQ, cron, `POST/GET /internal/v1/runs`. Навыки и эмбеддинги — этап 8. Живой снимок по 5 вакансий с каждого источника записан | **100** |
-| 8 | **Ingestion: навыки и граф** | extract-skills, ESCO, `vacancy_skills`, PMI/IDF nightly, embed → pgvector (**overnight**) | **85** |
+| 8 | **Ingestion: навыки и граф** | extract-skills, ESCO, `vacancy_skills`, PMI/IDF; ~92% с навыками на снимке 2026-12-01; ESCO на хосте; GRAPH может паузиться (ADR-061) | **85** |
 | 9 | **Retrieval: lexical + dense** | BM25 (`pg_textsearch`), HNSW (BGE-M3), чанкинг, parallel top-100 | **80** |
 | 10 | **Retrieval: graph + fusion + rerank** | Graph CTE ≤2 hop, RRF, **`bge-reranker-v2-m3`** top-20, explain; light reranker — абляции | **95** |
 | 11 | **Оркестрация поиска (core-api)** | Search orchestrator, SSE (intent → results → tokens), чаты, `POST /search` для eval | **95** |
 | 12 | **Память, библиотека, вызов (backend)** | 3-tier memory, выключатель межчатовой памяти, библиотека PDF/md/txt, call sessions, profile suggestions. Живой `core-api` после миграции `Stage12Memory1764000000000` (ADR-040) | **95** |
 | 13 | **Frontend: чат, стриминг, вызов** | Next.js, dark EN UI, SSE, vacancy cards, match explanation, экран Call, spinner «Searching…» | **90** |
 | 14 | **Frontend: профиль, библиотека, избранное, billing** | Profile, library, favorites, memory, mock `/billing` | **90** |
-| 15 | **Ingestion: источники 4–6** | praca.by, LinkedIn, Indeed; `is_foreign_remote` + filter | **60** |
-| 16 | **Экспериментальная оценка** | 30 queries (+16 из 2026), qrels, абляции, latency **фиксируется честно** (не SLA) | 0 |
-| 17 | **Интеграция и подготовка к защите** | Vitest ≥70%, `docker compose up`, runbook, smoke E2E | **20** |
+| 15 | **Ingestion: источники 4–6** | **Курс:** praca.by. LinkedIn/Indeed в коде, **вне scope** курсовой (ADR-066) | **70** |
+| 16 | **Экспериментальная оценка** | ADR-070 + полный A2 `2026-12-06T12-15-09-828Z` (8 конф., 7/8 без ошибок); Q43 текст/категории | **86** |
+| 17 | **Интеграция и подготовка к защите** | Runbook; Vitest по конвенции (ADR-069, без цели 70%); ручное E2E + evidence при записке (Q45) | **50** |
 
 ---
 
@@ -71,12 +71,14 @@
 
 ## Следующий шаг
 
+**Перед запиской (2026-11-21, ветка `plan/before-note`).** Обвязка оценки лежит в `packages/eval` и `benchmark/`: 30 запросов, 11 конфигураций, метрики без выдуманных qrels. Разреженный BGE-M3 и колонка MiniLM-384 пишутся миграцией `AblationVectors1769000000000` и джобом `EMBED`; MiniLM поднимается профилем `ablation`. Ночной сбор — в README, раздел «Ночной сбор и обработка». Цифры главы 4 появятся после корпуса, ночных эмбеддингов и ручной разметки.
+
 **Интерфейс по образцу ChatGPT (2026-10-31, ветка `plan/chatgpt-ui`, [план](../specs/001-chatgpt-ui/plan.md)).** Все экраны `apps/web` пересобраны на общих компонентах из токенов `src/styles`: сайдбар с рейлом и шторкой, поле ввода-пилюля, меню `+`, поиск по чатам, настройки на `/settings/*`, три режима темы, анимации открытия и закрытия, переходы между страницами, PWA с `/offline`. Решения — [ADR-042…044](10-decision-log.md), правила — [06](06-frontend.md) §5.
 
 **Этапы 15–17, код (2026-10-24, ветка `plan/finish-logic`, [план](../docs/stage-15-17-plan.md)).** Дописана логика без прогонов сбора и оценки:
 
-- **Источники 4–6.** Реестр коннекторов вместо ветвлений. praca.by включён (обход `/rabota-minsk/?page=N`, разбор проверен на сохранённых страницах). LinkedIn и Indeed написаны, но выключены: их `robots.txt` запрещает страницы вакансий. Normalize определяет язык, ставит `is_foreign_remote`, разбирает ставки фриланса. Пагинация до `INGEST_LIMIT`.
-- **Экономия LLM** ([ADR-041](10-decision-log.md)). 429 не повторяется; квота проверяется до `understand`; память извлекается только после ответа с поиском; навыки — пачкой по 5 под `LLM_DAILY_BUDGET`; выключатель `SKILL_EXTRACTION_ENABLED`.
+- **Источники 4–6.** Реестр коннекторов вместо ветвлений. praca.by включён (обход `/rabota-minsk/?page=N`, разбор проверен на сохранённых страницах). LinkedIn и Indeed включены (ADR-055): `robots.txt` их не останавливает, суточные лимиты остаются. Normalize определяет язык, ставит `is_foreign_remote`, разбирает ставки фриланса. Пагинация до `INGEST_LIMIT`.
+- **Экономия LLM** ([ADR-041](10-decision-log.md), [ADR-058](10-decision-log.md), [ADR-060](10-decision-log.md)). Корпусные навыки — лексика + dense TEI; привязка без N× embed на имя. Диалог и резюме — OpenRouter. Выключатель очереди — `SKILL_EXTRACTION_ENABLED`.
 - **Поиск.** Фильтр зарубежной удалёнки, релаксация мягких условий, персонализация по профилю, `similar` и `skill-gap`.
 - **core-api.** `GET /vacancies/{id}`, `/similar`, `/skill-gap`, `POST /feedback`, `GET /locations`, `GET /admin/ingestion/runs`, Swagger, акт `DRAFT_DOCUMENT` с событием `document-draft`. Миграция `Stage15FeedbackAndSkillFailures1766000000000`.
 - **web.** Обновление токена во всех запросах, догрузка и восстановление чатов, Markdown, переключатели памяти и зарубежной удалёнки (звонок шлёт то же значение), отзывы, карточка вакансии со skill-gap и похожими, черновик файла от Hira, выбор городов, починка вызова.

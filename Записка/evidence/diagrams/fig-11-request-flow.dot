@@ -1,0 +1,26 @@
+digraph Fig11 {
+  rankdir=TB;
+  bgcolor="#ffffff";
+  fontname="Helvetica";
+  node [shape=box, style=rounded, fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=9];
+
+  understand [label="Понимание запроса"];
+  lexical [label="Лексический поиск"];
+  dense [label="Плотный поиск"];
+  graph_branch [label="Граф навыков"];
+  fuse [label="Объединение рангов"];
+  rerank [label="Переранжирование"];
+  explain [label="Пояснение"];
+  answer [label="Формирование ответа"];
+
+  understand -> lexical;
+  understand -> dense;
+  understand -> graph_branch;
+  lexical -> fuse;
+  dense -> fuse;
+  graph_branch -> fuse;
+  fuse -> rerank;
+  rerank -> explain;
+  explain -> answer;
+}

@@ -1,3 +1,5 @@
+import type { DenseEncoder } from '../../enums/dense-encoder.enum';
+import type { LexicalMode } from '../../enums/lexical-mode.enum';
 import type { RetrievalBranch } from '../../enums/retrieval-branch.enum';
 import type { MatchExplanation } from './match-explanation.dto';
 import type { SearchIntent } from './search-intent.dto';
@@ -14,6 +16,12 @@ export interface RetrievalOptions {
   rerank?: boolean;
   branchWeights?: Record<RetrievalBranch, number>;
   personalize?: boolean;
+  /** Defaults to BM25. Sparse and both are ablation rows 1b and 1c. */
+  lexical?: LexicalMode;
+  /** Defaults to BGE-M3. MiniLM is the 2026 baseline encoder. */
+  encoder?: DenseEncoder;
+  /** 2026 domain boost: +0.03 per matched domain, at most three, on the dense score. */
+  domainBoost?: boolean;
 }
 
 /** Body of `POST /internal/v1/search`. Shape follows Wiki/05-api-contracts.md. */

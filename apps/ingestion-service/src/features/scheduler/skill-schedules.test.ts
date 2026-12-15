@@ -1,45 +1,40 @@
 import { VacancySource } from '@hira/contracts';
 import { describe, expect, it } from 'vitest';
 import { JOB_EMBED, JOB_EXTRACT_SKILLS, JOB_GRAPH, STAGE_SOURCES } from '../ingestion.constants';
-import { registerSkillIndexCron, skillIndexSchedules } from './skill-schedules';
+import { skillIndexPipelines, skillPipelineJobs } from './skill-schedules';
 
 describe('skill index schedules', () => {
-  it('extracts and embeds every 15 minutes and refreshes graph stats at 04:00', () => {
-    expect(skillIndexSchedules()).toEqual([
+  it('runs extract, embed, and graph as continuous pipelines', () => {
+    expect(skillIndexPipelines()).toEqual([
       {
-        expression: '*/15 * * * *',
         queue: 'extract-skills',
         jobType: JOB_EXTRACT_SKILLS,
         sources: STAGE_SOURCES,
       },
       {
-        expression: '*/15 * * * *',
         queue: 'embed',
         jobType: JOB_EMBED,
         sources: STAGE_SOURCES,
       },
-      { expression: '0 4 * * *', queue: 'graph', jobType: JOB_GRAPH, sources: [] },
+      { queue: 'graph', jobType: JOB_GRAPH, sources: [] },
     ]);
   });
 
-  it('enqueues one source job per collection queue and a graph job without a source', () => {
-    const queued: Array<{ queue: string; source?: VacancySource; jobType: string }> = [];
-    registerSkillIndexCron(
-      {
-        schedule: (_expression, task) => {
-          task();
-        },
-      },
-      {
-        add: async (queue, job) => {
-          queued.push({ queue, ...job });
-        },
-      },
-    );
-    expect(queued.filter((job) => job.jobType === JOB_EXTRACT_SKILLS)).toHaveLength(4);
-    expect(queued.filter((job) => job.jobType === JOB_EMBED)).toHaveLength(4);
-    expect(queued.filter((job) => job.jobType === JOB_GRAPH)).toEqual([
-      { queue: 'graph', jobType: JOB_GRAPH },
+  it('builds one source job per skill queue and a graph job without a source', () => {
+    const queued = skillPipelineJobs({
+      SOURCE_RABOTA_BY_ENABLED: 'true',
+      SOURCE_GSZ_ENABLED: 'true',
+      SOURCE_HABR_CAREER_ENABLED: 'true',
+      SOURCE_PRACA_BY_ENABLED: 'false',
+      SOURCE_LINKEDIN_ENABLED: 'false',
+      SOURCE_INDEED_ENABLED: 'false',
+      SKILL_EXTRACTION_ENABLED: 'true',
+    });
+    expect(queued.filter((job) => job.job.jobType === JOB_EXTRACT_SKILLS)).toHaveLength(3);
+    expect(queued.filter((job) => job.job.jobType === JOB_EMBED)).toHaveLength(3);
+    expect(queued.filter((job) => job.job.jobType === JOB_GRAPH)).toEqual([
+      { queue: 'graph', job: { jobType: JOB_GRAPH } },
     ]);
+    expect(queued.some((job) => job.job.source === VacancySource.PracaBy)).toBe(false);
   });
 });

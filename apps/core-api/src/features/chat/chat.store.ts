@@ -110,5 +110,10 @@ export interface ChatStore {
   setTitleIfEmpty(chatId: string, title: string): Promise<void>;
   setSummary(chatId: string, summary: string): Promise<void>;
   chronologicalMessages(chatId: string): Promise<MessageRecord[]>;
+  /**
+   * Removes messages of one chat with their cards, unlinks search logs, facts, and suggestions that cite them,
+   * and drops the chat summary, which may retell them. Returns how many were removed.
+   */
+  deleteMessages(chatId: string, ids: readonly string[]): Promise<number>;
   insertSearchLog(input: DirectSearchLog): Promise<void>;
 }

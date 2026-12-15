@@ -218,6 +218,23 @@ export async function chronologicalMessages(sql: Sql, chatId: string): Promise<M
   return rows.map(toMessage);
 }
 
+/** Removes messages and every link to them; the summary goes too, since it may retell them. */
+export async function deleteMessages(sql: Sql, chatId: string, ids: readonly string[]): Promise<number> {
+  if (ids.length === 0) return 0;
+  const owned = await rowsOf(sql, 'SELECT id FROM messages WHERE chat_id = $1 AND id = ANY($2::uuid[])', [chatId, [...ids]]);
+  const doomed = owned.map((row) => String(row.id));
+  if (doomed.length === 0) return 0;
+  await sql.query('UPDATE search_logs SET message_id = NULL WHERE message_id = ANY($1::uuid[])', [doomed]);
+  await sql.query('UPDATE user_memories SET source_message_id = NULL WHERE source_message_id = ANY($1::uuid[])', [doomed]);
+  await sql.query('UPDATE profile_suggestions SET source_message_id = NULL WHERE source_message_id = ANY($1::uuid[])', [doomed]);
+  await sql.query('DELETE FROM messages WHERE id = ANY($1::uuid[])', [doomed]);
+  await sql.query(
+    'UPDATE chats SET message_count = GREATEST(message_count - $2, 0), summary = NULL, summary_updated_at = NULL WHERE id = $1',
+    [chatId, doomed.length],
+  );
+  return doomed.length;
+}
+
 /** Stores the rolling summary. A failed model call must not call this. */
 export async function setSummary(sql: Sql, chatId: string, summary: string): Promise<void> {
   await sql.query('UPDATE chats SET summary = $2, summary_updated_at = now() WHERE id = $1', [chatId, summary]);

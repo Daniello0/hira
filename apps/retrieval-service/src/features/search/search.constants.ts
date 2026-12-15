@@ -23,6 +23,9 @@ export const RETRIEVAL_UNAVAILABLE_MESSAGE = 'Retrieval branch failed';
 
 export const EMBEDDING_WIDTH = 1024;
 
+/** `paraphrase-multilingual-MiniLM-L12-v2`, the 2026 baseline. */
+export const MINILM_WIDTH = 384;
+
 /** RRF constant from Cormack et al. The rank is 1-based, so the denominator is 61 on the first hit. */
 export const RRF_K = 60;
 

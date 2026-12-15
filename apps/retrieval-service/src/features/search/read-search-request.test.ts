@@ -1,4 +1,4 @@
-import { QueryComplexity, RetrievalBranch, SeniorityLevel } from '@hira/contracts';
+import { DenseEncoder, LexicalMode, QueryComplexity, RetrievalBranch, SeniorityLevel } from '@hira/contracts';
 import { describe, expect, it } from 'vitest';
 import { readSearchRequest } from './read-search-request';
 
@@ -32,6 +32,18 @@ describe('readSearchRequest', () => {
     expect(parsed?.options?.branchWeights?.[RetrievalBranch.Graph]).toBe(0.2);
   });
 
+  it('reads the ablation encoder and lexical mode', () => {
+    const parsed = readSearchRequest({
+      intent: { rewrittenQuery: 'python' },
+      options: { lexical: LexicalMode.Sparse, encoder: DenseEncoder.MiniLm, domainBoost: true },
+    });
+    expect(parsed?.options).toMatchObject({
+      lexical: LexicalMode.Sparse,
+      encoder: DenseEncoder.MiniLm,
+      domainBoost: true,
+    });
+  });
+
   it('rejects a foreign complexity, a bad skill, a non-uuid user, and a bad knob', () => {
     const intent = { rewrittenQuery: 'python' };
     expect(readSearchRequest({ intent: { ...intent, complexity: 'NOPE' } })).toBeNull();
@@ -41,6 +53,8 @@ describe('readSearchRequest', () => {
     expect(readSearchRequest({ intent, options: { branchWeights: { GRAPH: 'high' } } })).toBeNull();
     expect(readSearchRequest({ intent, options: { rerank: 'no' } })).toBeNull();
     expect(readSearchRequest({ intent, options: { personalize: 'yes' } })).toBeNull();
+    expect(readSearchRequest({ intent, options: { lexical: 'tfidf' } })).toBeNull();
+    expect(readSearchRequest({ intent, options: { encoder: LexicalMode.Bm25 } })).toBeNull();
     expect(readSearchRequest({ intent, limit: 0 })).toBeNull();
     expect(readSearchRequest({ intent, limit: 51 })).toBeNull();
     expect(readSearchRequest({ intent, userId: 'user-1' })).toBeNull();

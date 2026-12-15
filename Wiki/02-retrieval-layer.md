@@ -1,6 +1,6 @@
 # 02. Слой языковой обработки и поиска
 
-Статус: черновик · Последнее обновление: 2026-10-17
+Статус: черновик · Последнее обновление: 2026-11-28
 
 Это научное ядро курсовой. Всё остальное — обвязка вокруг него.
 
@@ -366,21 +366,21 @@ interface MatchExplanation {
 |---|---|---|
 | `understand` | строгий `json_schema` | OpenRouter — модель с structured output (**даже платная**) |
 | `generate` | качество текста, стриминг | OpenRouter |
-| `extract-skills` | дёшево, объём большой | OpenRouter, батчи, кэш по `content_hash` |
+| `extract-skills` (корпус) | локально, объём большой | лексика + TEI; OpenRouter только при `SKILL_EXTRACTION_USE_LLM=true` |
 | `summarize-chat`, `extract-memory` | дёшево | OpenRouter |
 | `parse-resume` | structured output | OpenRouter |
 
-**Практика:** `extract-skills` на dev — подвыборка 500–1000 вакансий; полный прогон — один раз перед финальными замерами. Кэш LLM в Redis. Бенчмарк: `SearchIntent` кэшируется на диск.
+**Практика:** корпусное извлечение по умолчанию без OpenRouter; полный прогон по всему корпусу — перед финальными замерами. LLM-путь — запасной. Бенчмарк: `SearchIntent` кэшируется на диск.
 
 ---
 
 ## 5. Извлечение и нормализация навыков
 
-Без этого шага граф не построится. Пайплайн на стороне `ingestion-service`:
+Без этого шага граф не построится. Пайплайн на стороне `ingestion-service` (ADR-058):
 
-1. **Извлечение.** LLM читает описание вакансии и возвращает список навыков с типом (`hard` / `soft` / `tool` / `language`), важностью (`required` / `preferred`) и цитатой-обоснованием из текста. Structured output, батчинг, кэш по `content_hash`.
-2. **Нормализация к канону.** Каскад: точное совпадение → таблица синонимов → нечёткое совпадение `pg_trgm` (порог 0.8) → векторное сопоставление по эмбеддингу названия навыка (порог 0.85) → создание нового узла-кандидата с флагом `needs_review`.
-3. **Пополнение графа.** Рёбра `REQUIRES` с весами; пересчёт `RELATED_TO` по нормированной PMI раз в сутки (ADR-036); пересчёт IDF навыков.
+1. **Извлечение (по умолчанию без генеративной LLM).** `SKILL_EXTRACTION_USE_LLM=false`: (а) токены из `skills_text`, если коннектор их положил; (б) поиск по лексиконе ESCO (`canonical_name` + `skill_aliases`) в `title`/`description`; (в) куски текста (до 8 × 400 символов) эмбеддятся в TEI (BGE-M3), соседи в `skills.embedding` с порогом 0.85. Важность `required`/`preferred` — по маркерам в окне ±48 символов вокруг совпадения. Опционально `SKILL_EXTRACTION_USE_LLM=true` — старый путь `extract-skills` пачкой по 5 под `LLM_DAILY_BUDGET`.
+2. **Нормализация к канону.** Каскад: точное совпадение → таблица синонимов → нечёткое совпадение `pg_trgm` (порог 0.8) → при `SKILL_LINK_USE_TEI=true` (по умолчанию при LLM-extract) векторное сопоставление (порог 0.85) → иначе новый узел-кандидат с `needs_review` (ADR-060).
+3. **Пополнение графа.** Рёбра `REQUIRES` с весами; пересчёт `RELATED_TO` по нормированной PMI раз в сутки (ADR-036); пересчёт IDF навыков. PMI/IDF и импорт ESCO **не** вызывают LLM.
 
 ### Про таксономию
 
@@ -457,4 +457,4 @@ JobMatchAI и работа по multilingual skill extraction опираются
 
 Закрыты: Q2, Q5, Q11 (BM25 / `pg_textsearch`), Q12 (BM25 + sparse BGE-M3), Q27 (OpenRouter, paid models for json_schema).
 
-Объяснение Q11 («зачем BM25») — [llm-lexical-graph-summary.md](llm-lexical-graph-summary.md). Q28 (замер TEI на CPU) зафиксирован в бенчмарке. Открыт выбор конкретной модели OpenRouter.
+Объяснение Q11 («зачем BM25») — [llm-lexical-graph-summary.md](llm-lexical-graph-summary.md). Q28 (замер TEI на CPU) зафиксирован в бенчмарке. Модель OpenRouter — `z-ai/glm-5.3-flash` (ADR-054).

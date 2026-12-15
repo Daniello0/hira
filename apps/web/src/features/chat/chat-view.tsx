@@ -85,6 +85,7 @@ function ChatColumn({ screen, chatId, account }: { screen: Screen; chatId: strin
         onOlder={screen.loadOlder}
         hasOlder={screen.hasOlder}
         account={account}
+        onChange={screen.changeMessage}
       />
       <div className="mx-auto w-full max-w-thread px-4 pb-4">
         <p className="pb-2 text-center text-xs text-ink-tertiary">Hira can make mistakes. Check important info.</p>

@@ -14,6 +14,7 @@ import {
   EMBED_QUEUE,
   EXTRACT_SKILLS_QUEUE,
   GRAPH_QUEUE,
+  SKILL_PIPELINE_CONCURRENCY,
   INGESTION_ENV,
   JOB_EMBED,
   JOB_EXTRACT_SKILLS,
@@ -21,7 +22,10 @@ import {
   LLM_BUDGET_KEY,
   QUEUE_PREFIX,
   SKILL_BATCH_SIZE,
+  EXTRACT_SKILLS_LOCK_MS,
+  EXTRACT_SKILLS_STALLED_INTERVAL_MS,
 } from '../ingestion.constants';
+import { embedAblationVectors } from '../embed/embed-ablation';
 import { requestEmbeddings, type EmbedPost } from '../embed/embed-client';
 import { embedPendingChunks } from '../embed/embed-chunks';
 import { surfaceVector } from '../embed/surface-vector';
@@ -46,11 +50,25 @@ import { refreshSkillGraph } from '../skills/refresh-skill-graph';
 import { writeVacancySkills } from '../skills/write-vacancy-skills';
 import { createPgRunStore, type RunFinish } from '../store/pg-run.store';
 import type { SqlClient } from '../store/sql-client';
-import { isSkillExtractionEnabled } from './skill-flags';
+import {
+  isSkillExtractionEnabled,
+  isSkillExtractionLlmEnabled,
+  isSkillLinkTeiEnabled,
+} from './skill-flags';
+import { createLocalSkillExtractor } from '../skills/create-local-extractor';
+import { shouldPauseGraphForSkillBackfill } from '../skills/skill-backfill-gate';
+import {
+  seedPipelineJobs,
+  wireContinuousRequeue,
+  type PipelineJob,
+  type PipelineQueue,
+} from './continuous-pipeline';
 import type { SkillIndexJob, SkillIndexQueue } from './skill-schedules';
 
 export interface SkillWorkers {
   queue: SkillIndexQueue;
+  pipelineQueues: PipelineQueue[];
+  seed(jobs: Array<{ queue: string; job: SkillIndexJob }>): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -65,18 +83,33 @@ export function startSkillWorkers(
   const names = [EXTRACT_SKILLS_QUEUE, EMBED_QUEUE, GRAPH_QUEUE];
   const queues = names.map((name) => queueOf(name, connection));
   const workerConnections = names.map(() => new Redis(redisUrl, { maxRetriesPerRequest: null }));
-  const workers = names.map((name, index) =>
-    workerOf(name, workerConnections[index] as Redis, (job) =>
-      runQueued(pool, job, logger, budget),
-    ),
-  );
+  const workers = names.map((name, index) => {
+    const worker = workerOf(
+      name,
+      workerConnections[index] as Redis,
+      (job) => runQueued(pool, job, logger, budget).then((result) => result),
+      name === GRAPH_QUEUE ? 1 : SKILL_PIPELINE_CONCURRENCY,
+      name === EXTRACT_SKILLS_QUEUE,
+    );
+    wireContinuousRequeue(worker as Worker<PipelineJob, unknown, string>, queues[index] as PipelineQueue);
+    return worker;
+  });
   return {
+    pipelineQueues: queues as PipelineQueue[],
     queue: {
       add: async (name, job, options) => {
         const target = queues.find((item) => item.name === name);
         if (target === undefined) throw new Error(`unknown queue ${name}`);
         await target.add(job.jobType, job, cronJobOptions(options?.jobId));
       },
+    },
+    seed: async (jobs) => {
+      for (const name of names) {
+        const queue = queues.find((item) => item.name === name);
+        if (queue === undefined) continue;
+        const batch = jobs.filter((item) => item.queue === name).map((item) => item.job);
+        await seedPipelineJobs(queue as PipelineQueue, batch);
+      }
     },
     close: () => closeWorkers(workers, queues, [connection, ...workerConnections]),
   };
@@ -99,15 +132,32 @@ function queueOf(name: string, connection: Redis): Queue<SkillIndexJob> {
 function workerOf(
   name: string,
   connection: Redis,
-  handler: (job: SkillIndexJob) => Promise<void>,
+  handler: (job: SkillIndexJob) => Promise<RunFinish | void>,
+  concurrency: number,
+  longRunning = false,
 ): Worker<SkillIndexJob> {
-  return new Worker(name, (job) => handler(job.data), { connection, prefix: QUEUE_PREFIX });
+  return new Worker(name, (job) => handler(job.data), {
+    connection,
+    prefix: QUEUE_PREFIX,
+    concurrency,
+    ...(longRunning
+      ? {
+          lockDuration: EXTRACT_SKILLS_LOCK_MS,
+          stalledInterval: EXTRACT_SKILLS_STALLED_INTERVAL_MS,
+        }
+      : {}),
+  });
 }
 
-/** A cron tick gets a fixed id and leaves no record, so a slow tick is not queued twice. */
-export function cronJobOptions(jobId: string | undefined) {
-  if (jobId === undefined) return undefined;
-  return { jobId, removeOnComplete: true, removeOnFail: true };
+/** A pipeline tick gets a fixed id and leaves no record, so a slow tick is not queued twice. */
+export function cronJobOptions(jobId: string | undefined, delayMs = 0) {
+  if (jobId === undefined) return delayMs > 0 ? { delay: delayMs } : undefined;
+  return {
+    jobId,
+    removeOnComplete: true,
+    removeOnFail: true,
+    ...(delayMs > 0 ? { delay: delayMs } : {}),
+  };
 }
 
 async function runQueued(
@@ -115,10 +165,9 @@ async function runQueued(
   job: SkillIndexJob,
   logger: Logger,
   budget: DailyCounter,
-): Promise<void> {
+): Promise<RunFinish> {
   if (job.jobType === JOB_GRAPH || job.source === undefined) {
-    await runGraphRefresh(pool, process.env);
-    return;
+    return runGraphQueued(pool);
   }
   const runs = createPgRunStore(pool);
   const run = await runs.start(job.source, job.jobType, new Date());
@@ -126,9 +175,29 @@ async function runQueued(
   try {
     const result = await dispatch(client, job.source, job.jobType, budget);
     await runs.finish(run.id, result);
+    return result;
   } catch (error) {
     logger.error({ err: error, runId: run.id }, 'skill job failed');
-    await runs.finish(run.id, failed(errorText(error), new Date()));
+    const result = failed(errorText(error), new Date());
+    await runs.finish(run.id, result);
+    return result;
+  } finally {
+    client.release();
+  }
+}
+
+async function runGraphQueued(pool: Pool): Promise<RunFinish> {
+  const now = new Date();
+  const env = process.env;
+  const client = await pool.connect();
+  try {
+    if (await shouldPauseGraphForSkillBackfill(client, env)) {
+      return notice('skill backfill in progress; graph refresh paused', now);
+    }
+    await runGraphRefresh(client, env);
+    return finish(1, 0, [], now);
+  } catch (error) {
+    return failed(errorText(error), now);
   } finally {
     client.release();
   }
@@ -160,8 +229,11 @@ export async function runSkillExtraction(
   budget: DailyCounter | null = null,
 ): Promise<RunFinish> {
   if (!isSkillExtractionEnabled(env)) return notice('SKILL_EXTRACTION_ENABLED=false', now);
-  const baseUrl = env[ENV.llmServiceUrl]?.trim() ?? '';
-  if (baseUrl.length === 0) return failed('LLM_SERVICE_URL is not set', now);
+  const useLlm = isSkillExtractionLlmEnabled(env);
+  if (useLlm) {
+    const baseUrl = env[ENV.llmServiceUrl]?.trim() ?? '';
+    if (baseUrl.length === 0) return failed('LLM_SERVICE_URL is not set', now);
+  }
   const lockKey = `${JOB_EXTRACT_SKILLS}:${source}`;
   if (!(await tryLockJob(client, lockKey))) {
     return notice(`another ${JOB_EXTRACT_SKILLS} run holds ${source}`, now);
@@ -181,20 +253,31 @@ async function extractClaimed(
   now: Date,
   budget: DailyCounter | null,
 ): Promise<SkillRunCounts> {
-  const extractor = createBatchExtractor({
-    batchSize: SKILL_BATCH_SIZE,
-    request: (vacancies) =>
-      requestExtractedSkillsBatch(liveExtract(), llmUrl(env), readInternalToken(env), vacancies),
-    allowCall: () => spendLlmCall(budget, env),
-  });
+  const useLlm = isSkillExtractionLlmEnabled(env);
+  const llmExtractor = useLlm
+    ? createBatchExtractor({
+        batchSize: SKILL_BATCH_SIZE,
+        request: (vacancies) =>
+          requestExtractedSkillsBatch(liveExtract(), llmUrl(env), readInternalToken(env), vacancies),
+        allowCall: () => spendLlmCall(budget, env),
+      })
+    : null;
+  const localExtractor = useLlm
+    ? null
+    : createLocalSkillExtractor(client, env[ENV.teiEmbedUrl]?.trim() ?? '', liveEmbed());
+  const linkWithTei = isSkillLinkTeiEnabled(env, useLlm);
   return processSkillVacancies({
     claim: async () => {
       const rows = await listPendingSkills(client, source, SKILL_CLAIM_LIMIT);
-      extractor.prime(rows);
+      if (llmExtractor !== null) llmExtractor.prime(rows);
+      else await localExtractor?.prime(rows);
       return rows;
     },
-    extract: (vacancy) => extractor.extract(vacancy),
-    hits: (surface) => linkHits(client, env, surface),
+    extract: (vacancy) =>
+      llmExtractor !== null
+        ? llmExtractor.extract(vacancy)
+        : localExtractor!.extract(vacancy),
+    hits: (surface) => linkHits(client, env, surface, linkWithTei),
     ensureSkill: (surface, skill) => ensureReviewSkill(client, surface, skill),
     write: (vacancyId, skills) => writeVacancySkills(client, vacancyId, skills, now),
     markFailed: (vacancy) => recordSkillFailure(client, vacancy.id),
@@ -233,12 +316,13 @@ export async function runEmbedding(
   const vacancies = await embedVacancies(client, source, baseUrl);
   const duplicates = vacancies.updated > 0 ? await confirmDuplicates(client) : noErrors();
   const chunks = await embedPendingChunks(client, source, baseUrl, liveEmbed());
+  const ablation = await embedAblationVectors(client, source, env, liveEmbed());
   const skills = await embedSkillNames(client, baseUrl);
-  const failedCount = vacancies.failed + duplicates.failed + chunks.failed + skills.failed;
+  const failedCount = vacancies.failed + duplicates.failed + chunks.failed + ablation.failed + skills.failed;
   return finish(
-    vacancies.updated + chunks.updated + skills.updated,
+    vacancies.updated + chunks.updated + ablation.updated + skills.updated,
     failedCount,
-    [...vacancies.errors, ...duplicates.errors, ...chunks.errors],
+    [...vacancies.errors, ...duplicates.errors, ...chunks.errors, ...ablation.errors],
     now,
   );
 }
@@ -273,9 +357,15 @@ async function importConfiguredEsco(client: SqlClient, env: NodeJS.ProcessEnv): 
   await importEscoClassification(client, dump);
 }
 
-async function linkHits(client: SqlClient, env: NodeJS.ProcessEnv, surface: string) {
+async function linkHits(
+  client: SqlClient,
+  env: NodeJS.ProcessEnv,
+  surface: string,
+  useTei: boolean,
+) {
   const baseUrl = env[ENV.teiEmbedUrl]?.trim() ?? '';
-  const vector = baseUrl.length === 0 ? null : await surfaceVector(liveEmbed(), baseUrl, surface);
+  const vector =
+    useTei && baseUrl.length > 0 ? await surfaceVector(liveEmbed(), baseUrl, surface) : null;
   return loadLinkHits(client, surface, vector);
 }
 

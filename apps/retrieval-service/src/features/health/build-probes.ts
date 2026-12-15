@@ -5,14 +5,14 @@ import { DEPENDENCY_PROBE_TIMEOUT_MS, POSTGRES_DEFAULT_PORT } from './health.con
 import { postJson, probeEmbedding, probeRerank, type JsonPost } from './probe-tei';
 import type { DependencyProbe } from './health.types';
 
-/** Dependencies of retrieval: PostgreSQL, a 1024-d encoder, and a scoring reranker. */
+/** Dependencies of retrieval: PostgreSQL, TEI `/embed`, and TEI `/rerank`. */
 export function buildRetrievalProbes(
   env: NodeJS.ProcessEnv,
   post: JsonPost = { post: postJson },
 ): DependencyProbe[] {
   return [
     tcpProbe('postgres', env[ENV.databaseUrl], POSTGRES_DEFAULT_PORT),
-    named('tei', () => probeEmbedding(post, env[ENV.teiEmbedUrl])),
+    named('tei', () => probeEmbedding(post, env[ENV.teiEmbedUrl], env)),
     named('tei-rerank', () => probeRerank(post, env[ENV.teiRerankUrl])),
   ];
 }

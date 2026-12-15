@@ -1,0 +1,28 @@
+digraph Fig01 {
+  rankdir=TB;
+  splines=ortho;
+  nodesep=0.5;
+  ranksep=0.6;
+  bgcolor="#ffffff";
+  fontname="Helvetica";
+  node [shape=box, style=rounded, fontname="Helvetica", fontsize=12, margin="0.18,0.10"];
+  edge [fontname="Helvetica", fontsize=10, arrowsize=0.7];
+
+  UI [label="веб-интерфейс"];
+  APP [label="модуль приложения"];
+  LLM [label="модуль языковой модели"];
+  SEARCH [label="модуль поиска"];
+  DB [label="база данных", shape=cylinder];
+  COLLECT [label="модуль сбора данных"];
+  VEC [label="служба векторного\nпредставления"];
+  RANK [label="служба\nпереранжирования"];
+
+  UI -> APP;
+  APP -> LLM;
+  APP -> SEARCH;
+  APP -> DB;
+  COLLECT -> DB;
+  SEARCH -> DB;
+  SEARCH -> VEC;
+  SEARCH -> RANK;
+}

@@ -1,0 +1,28 @@
+digraph Fig03 {
+  rankdir=TB;
+  bgcolor="#ffffff";
+  fontname="Helvetica";
+  node [shape=box, style=rounded, fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=9];
+
+  Q [label="запрос"];
+  U [label="понимание запроса"];
+  BM [label="BM25"];
+  D [label="плотный поиск"];
+  G [label="граф навыков"];
+  R [label="объединение RRF"];
+  RR [label="переранжирование"];
+  E [label="пояснение"];
+  A [label="ответ"];
+
+  Q -> U;
+  U -> BM;
+  U -> D;
+  U -> G;
+  BM -> R;
+  D -> R;
+  G -> R;
+  R -> RR;
+  RR -> E;
+  E -> A;
+}

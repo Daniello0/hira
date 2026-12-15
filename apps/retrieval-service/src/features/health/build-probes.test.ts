@@ -21,12 +21,22 @@ describe('retrieval probes', () => {
     const encoder = probes.find((probe) => probe.name === 'tei');
     expect(await encoder?.check()).toBe(true);
   });
+
+  it('accepts MiniLM width when TEI_EMBED_EXPECTED_DIMENSION is 384', async () => {
+    const vector = Array.from({ length: 384 }, () => 0);
+    const probes = buildRetrievalProbes(env({ TEI_EMBED_EXPECTED_DIMENSION: '384' }), {
+      post: async (url) => (url.endsWith('/embed') ? [vector] : [{ index: 0, score: 0.5 }]),
+    });
+    const encoder = probes.find((probe) => probe.name === 'tei');
+    expect(await encoder?.check()).toBe(true);
+  });
 });
 
-function env(): NodeJS.ProcessEnv {
+function env(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   return {
     DATABASE_URL: 'postgres://localhost/hira',
     TEI_EMBED_URL: 'http://tei:80',
     TEI_RERANK_URL: 'http://tei-rerank:80',
+    ...extra,
   };
 }

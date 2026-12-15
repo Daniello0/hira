@@ -119,6 +119,28 @@ export class ChatController {
     });
   }
 
+  /** Deletes one message. */
+  @Delete(':chatId/messages/:messageId')
+  @ApiOperation({ summary: 'Delete a message' })
+  removeMessage(
+    @Param('chatId', ParseUUIDPipe) chatId: string,
+    @Param('messageId', ParseUUIDPipe) messageId: string,
+    @Req() request: Request,
+  ) {
+    return this.call(request, () => this.chats.removeMessage(this.chats.caller(actorHint(request)), chatId, messageId));
+  }
+
+  /** Takes the chat back to a message: what follows it goes, and a user message goes too. */
+  @Post(':chatId/messages/:messageId/revert')
+  @ApiOperation({ summary: 'Revert the chat to a message' })
+  revert(
+    @Param('chatId', ParseUUIDPipe) chatId: string,
+    @Param('messageId', ParseUUIDPipe) messageId: string,
+    @Req() request: Request,
+  ) {
+    return this.call(request, () => this.chats.revertTo(this.chats.caller(actorHint(request)), chatId, messageId));
+  }
+
   private async call<T>(request: Request, action: () => Promise<T>): Promise<T> {
     try {
       return await action();

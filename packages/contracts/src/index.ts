@@ -18,6 +18,8 @@ export { ProfileSuggestionStatus } from './common/enums/profile-suggestion-statu
 export { QueryComplexity } from './common/enums/query-complexity.enum';
 export { RateUnit } from './common/enums/rate-unit.enum';
 export { ReindexScope } from './common/enums/reindex-scope.enum';
+export { DenseEncoder } from './common/enums/dense-encoder.enum';
+export { LexicalMode } from './common/enums/lexical-mode.enum';
 export { RetrievalBranch } from './common/enums/retrieval-branch.enum';
 export { SeniorityLevel } from './common/enums/seniority-level.enum';
 export { SkillAliasSource } from './common/enums/skill-alias-source.enum';

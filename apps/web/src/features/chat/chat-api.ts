@@ -61,6 +61,23 @@ export async function deleteChat(chatId: string): Promise<boolean> {
   return response.ok;
 }
 
+/** Deletes one message. Returns the ids that left the chat, or null when the request failed. */
+export async function deleteMessage(chatId: string, messageId: string): Promise<string[] | null> {
+  return removedIds(await authedFetch(`/api/v1/chats/${chatId}/messages/${messageId}`, { method: 'DELETE' }));
+}
+
+/** Takes the chat back to a message. Returns the ids that left the chat, or null when the request failed. */
+export async function revertChat(chatId: string, messageId: string): Promise<string[] | null> {
+  return removedIds(await authedFetch(`/api/v1/chats/${chatId}/messages/${messageId}/revert`, { method: 'POST' }));
+}
+
+async function removedIds(response: Response): Promise<string[] | null> {
+  const body = await readJson<{ removedIds: string[] }>(response);
+  if (body === null) return null;
+  notifyOtherTabs('chats');
+  return body.removedIds;
+}
+
 function query(cursor?: string): string {
   if (cursor === undefined) return '';
   return `?cursor=${encodeURIComponent(cursor)}`;

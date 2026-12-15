@@ -1,0 +1,203 @@
+{
+  "configId": "4",
+  "intentSource": "standalone",
+  "ranked": [
+    {
+      "queryId": "q01",
+      "category": "MULTI_FACTOR",
+      "vacancyIds": [],
+      "latencyMs": 6
+    },
+    {
+      "queryId": "q02",
+      "category": "FACTUAL",
+      "vacancyIds": [],
+      "latencyMs": 2
+    },
+    {
+      "queryId": "q03",
+      "category": "FACTUAL",
+      "vacancyIds": [],
+      "latencyMs": 7
+    },
+    {
+      "queryId": "q04",
+      "category": "MULTI_FACTOR",
+      "vacancyIds": [],
+      "latencyMs": 3
+    },
+    {
+      "queryId": "q05",
+      "category": "FACTUAL",
+      "vacancyIds": [],
+      "latencyMs": 5
+    },
+    {
+      "queryId": "q06",
+      "category": "FACTUAL",
+      "vacancyIds": [],
+      "latencyMs": 5
+    },
+    {
+      "queryId": "q07",
+      "category": "MULTI_FACTOR",
+      "vacancyIds": [],
+      "latencyMs": 4
+    },
+    {
+      "queryId": "q08",
+      "category": "SYNONYM",
+      "vacancyIds": [],
+      "latencyMs": 4
+    },
+    {
+      "queryId": "q09",
+      "category": "MULTI_FACTOR",
+      "vacancyIds": [],
+      "latencyMs": 4
+    },
+    {
+      "queryId": "q10",
+      "category": "FACTUAL",
+      "vacancyIds": [],
+      "latencyMs": 3
+    },
+    {
+      "queryId": "q11",
+      "category": "FACTUAL",
+      "vacancyIds": [],
+      "latencyMs": 6
+    },
+    {
+      "queryId": "q12",
+      "category": "MULTI_FACTOR",
+      "vacancyIds": [],
+      "latencyMs": 3
+    },
+    {
+      "queryId": "q13",
+      "category": "FACTUAL",
+      "vacancyIds": [],
+      "latencyMs": 2
+    },
+    {
+      "queryId": "q14",
+      "category": "MULTI_FACTOR",
+      "vacancyIds": [],
+      "latencyMs": 3
+    },
+    {
+      "queryId": "q15",
+      "category": "FACTUAL",
+      "vacancyIds": [],
+      "latencyMs": 3
+    },
+    {
+      "queryId": "q16",
+      "category": "SYNONYM",
+      "vacancyIds": [],
+      "latencyMs": 2
+    },
+    {
+      "queryId": "q17",
+      "category": "SYNONYM",
+      "vacancyIds": [],
+      "latencyMs": 3
+    },
+    {
+      "queryId": "q18",
+      "category": "SYNONYM",
+      "vacancyIds": [],
+      "latencyMs": 3
+    },
+    {
+      "queryId": "q19",
+      "category": "SYNONYM",
+      "vacancyIds": [],
+      "latencyMs": 3
+    },
+    {
+      "queryId": "q20",
+      "category": "SYNONYM",
+      "vacancyIds": [],
+      "latencyMs": 2
+    },
+    {
+      "queryId": "q21",
+      "category": "DESCRIPTIVE",
+      "vacancyIds": [],
+      "latencyMs": 3
+    },
+    {
+      "queryId": "q22",
+      "category": "DESCRIPTIVE",
+      "vacancyIds": [],
+      "latencyMs": 3
+    },
+    {
+      "queryId": "q23",
+      "category": "DESCRIPTIVE",
+      "vacancyIds": [],
+      "latencyMs": 3
+    },
+    {
+      "queryId": "q24",
+      "category": "DESCRIPTIVE",
+      "vacancyIds": [],
+      "latencyMs": 2
+    },
+    {
+      "queryId": "q25",
+      "category": "DESCRIPTIVE",
+      "vacancyIds": [],
+      "latencyMs": 3
+    },
+    {
+      "queryId": "q26",
+      "category": "CAREER",
+      "vacancyIds": [],
+      "latencyMs": 3
+    },
+    {
+      "queryId": "q27",
+      "category": "CAREER",
+      "vacancyIds": [],
+      "latencyMs": 6
+    },
+    {
+      "queryId": "q28",
+      "category": "CAREER",
+      "vacancyIds": [],
+      "latencyMs": 4
+    },
+    {
+      "queryId": "q29",
+      "category": "CAREER",
+      "vacancyIds": [],
+      "latencyMs": 6
+    },
+    {
+      "queryId": "q30",
+      "category": "CAREER",
+      "vacancyIds": [],
+      "latencyMs": 3
+    }
+  ],
+  "scored": {
+    "judged": 30,
+    "unlabeled": 0,
+    "mean": {
+      "ndcgAt10": 0,
+      "ndcgAt5": 0,
+      "mrr": 0,
+      "recallAt50": 0,
+      "precisionAt5": 0,
+      "hitAt1": 0,
+      "hitAt5": 0
+    },
+    "ndcgAt10Interval": {
+      "low": 0,
+      "high": 0
+    }
+  }
+}

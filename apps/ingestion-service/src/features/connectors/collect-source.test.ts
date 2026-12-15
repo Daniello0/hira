@@ -11,7 +11,36 @@ function card(externalId: string, title: string): string {
   return `<article data-qa="vacancy-serp__vacancy"><a data-qa="serp-item__title" href="https://rabota.by/vacancy/${externalId}"><span data-qa="serp-item__title-text">${title}</span></a></article>`;
 }
 
+function rabotaHttpTwoCards(): HttpGet {
+  const list = [card('55', 'Backend'), card('56', 'Frontend'), card('57', 'Missing')].join('');
+  return {
+    get: async (url) => {
+      if (url.endsWith('/robots.txt')) return { status: 200, body: ROBOTS };
+      if (url.endsWith('/vacancy/57')) return { status: 404, body: 'missing' };
+      if (url.endsWith('/vacancy/55') || url.endsWith('/vacancy/56')) {
+        return { status: 200, body: DETAIL_HTML };
+      }
+      if (url.endsWith('/search/vacancy')) return { status: 200, body: list };
+      return { status: 200, body: '' };
+    },
+  };
+}
+
 describe('collectSource', () => {
+  it('streams each parsed vacancy through onChunk without keeping raws', async () => {
+    const chunks: string[] = [];
+    const result = await collectSource(
+      VacancySource.RabotaBy,
+      { http: rabotaHttpTwoCards(), limit: 3, pause: async () => undefined },
+      async (raw) => {
+        chunks.push(raw.externalId);
+      },
+    );
+    expect(chunks).toEqual(['55', '56']);
+    expect(result.raws).toEqual([]);
+    expect(result.failures).toEqual([{ externalId: '57', message: expect.stringMatching(/404/) }]);
+  });
+
   it('loads a rabota.by page after the list and does not retry a 404', async () => {
     const urls: string[] = [];
     const accepts: string[] = [];
@@ -27,12 +56,12 @@ describe('collectSource', () => {
     };
     const result = await collectSource(VacancySource.RabotaBy, {
       http,
-      limit: 5,
+      limit: 1,
       pause: async () => {
         pauses += 1;
       },
     });
-    expect(result.truncated).toBe(false);
+    expect(result.truncated).toBe(true);
     expect(result.raws.map((row) => row.externalId)).toEqual(['55']);
     expect(urls).toContain('https://rabota.by/search/vacancy');
     expect(urls).toContain('https://rabota.by/vacancy/55');
@@ -140,8 +169,38 @@ describe('collectSource', () => {
 
   it('rejects a source that is switched off', async () => {
     const http: HttpGet = { get: async () => ({ status: 200, body: '' }) };
-    await expect(collectSource(VacancySource.LinkedIn, { http, limit: 1 })).rejects.toThrow(
-      /disabled/i,
+    await expect(
+      collectSource(VacancySource.LinkedIn, {
+        http,
+        limit: 1,
+        env: { SOURCE_LINKEDIN_ENABLED: 'false' },
+      }),
+    ).rejects.toThrow(/disabled/i);
+  });
+
+  it('reads LinkedIn and Indeed guest pages when robots.txt disallows them', async () => {
+    const urls: string[] = [];
+    const http: HttpGet = {
+      get: async (url) => {
+        urls.push(url);
+        return { status: 200, body: 'User-agent: *\nDisallow: /\n' };
+      },
+    };
+    const linkedin = await collectSource(VacancySource.LinkedIn, {
+      http,
+      limit: 1,
+      pause: async () => undefined,
+    });
+    const indeed = await collectSource(VacancySource.Indeed, {
+      http,
+      limit: 1,
+      pause: async () => undefined,
+    });
+    expect(linkedin.raws).toEqual([]);
+    expect(indeed.raws).toEqual([]);
+    expect(urls).toContain(
+      'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=&location=Belarus&start=0',
     );
+    expect(urls).toContain('https://www.indeed.com/jobs?q=&l=Remote');
   });
 });

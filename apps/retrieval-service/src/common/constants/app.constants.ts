@@ -20,5 +20,6 @@ export const ENV = {
   internalToken: 'INTERNAL_API_TOKEN',
   databaseUrl: 'DATABASE_URL',
   teiEmbedUrl: 'TEI_EMBED_URL',
+  teiMinilmUrl: 'TEI_MINILM_URL',
   teiRerankUrl: 'TEI_RERANK_URL',
 } as const;

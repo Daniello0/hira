@@ -250,7 +250,9 @@ describe('lexical and dense search against postgres', () => {
         .post('/internal/v1/search')
         .set('X-Internal-Token', 'secret')
         .send({ intent: emptyIntent('векторчанка') });
-      expect(down.status).toBe(503);
+      expect(down.status).toBe(200);
+      expect(down.body.diagnostics.candidateCounts.DENSE).toBe(0);
+      expect(down.body.diagnostics.candidateCounts.LEXICAL).toBeGreaterThan(0);
     } finally {
       await new Promise<void>((resolve, reject) =>
         server.close((error) => (error ? reject(error) : resolve())),

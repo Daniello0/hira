@@ -16,8 +16,8 @@ import {
 const LINKEDIN_DAILY_CAP = 150;
 
 /**
- * Public guest job pages, no login (Wiki/03 §1.3). Off by default: LinkedIn's robots.txt
- * disallows every path for `User-agent: *`, so the robots check refuses the run anyway.
+ * Public guest job pages, no login (Wiki/03 §1.3, ADR-055).
+ * LinkedIn's robots.txt disallows every path; this connector still reads the guest pages.
  */
 export const linkedinConnector: VacancyConnector = {
   source: VacancySource.LinkedIn,
@@ -31,6 +31,7 @@ export const linkedinConnector: VacancyConnector = {
   pause: FOREIGN_PAUSE,
   cadence: ConnectorCadence.Nightly,
   enabledEnv: enabledEnvOf(VacancySource.LinkedIn),
-  enabledByDefault: false,
+  enabledByDefault: true,
+  honorRobots: false,
   dailyCap: { env: dailyCapEnvOf(VacancySource.LinkedIn), fallback: LINKEDIN_DAILY_CAP },
 };

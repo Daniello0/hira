@@ -141,12 +141,29 @@ async function checkRow(
 }
 
 async function collectJob(input: PerformInput): Promise<RunFinish> {
-  const collected = await collectSource(input.job.source, collectInput(input));
-  const counts = await writeCollected(input, collected.raws);
+  const store = createPgVacancyStore(input.client);
+  const counts = emptyCounts(0);
+  const collected = await collectSource(input.job.source, collectInput(input), async (raw) => {
+    await writeOne(store, input, raw, counts);
+    counts.fetched += 1;
+  });
   rememberFailures(counts, collected.failures);
+  if (collected.raws.length > 0) await flushRaws(store, input, collected.raws, counts);
   const status =
     collected.truncated || counts.failed > 0 ? IngestionStatus.Partial : IngestionStatus.Success;
   return done(status, counts, input.rateError, input.now);
+}
+
+async function flushRaws(
+  store: ReturnType<typeof createPgVacancyStore>,
+  input: PerformInput,
+  raws: readonly RawVacancy[],
+  counts: Counts,
+): Promise<void> {
+  for (const raw of raws) {
+    counts.fetched += 1;
+    await writeOne(store, input, raw, counts);
+  }
 }
 
 function rememberFailures(counts: Counts, failures: CollectFailure[]): void {
@@ -155,14 +172,6 @@ function rememberFailures(counts: Counts, failures: CollectFailure[]): void {
     counts.failed += 1;
     counts.errors.push(failure);
   }
-}
-
-async function writeCollected(input: PerformInput, raws: RawVacancy[]): Promise<Counts> {
-  const store = createPgVacancyStore(input.client);
-  const counts = emptyCounts(0);
-  counts.fetched = raws.length;
-  for (const raw of raws) await writeOne(store, input, raw, counts);
-  return counts;
 }
 
 async function writeOne(

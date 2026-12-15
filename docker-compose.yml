@@ -34,20 +34,35 @@ services:
 
   tei:
     image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.9
-    # Model context is 8192. A smaller arena makes TEI truncate a long vacancy.
-    # The reranker loads first: its startup peak plus a resident encoder does not fit in Docker.
-    command: ['--model-id', 'BAAI/bge-m3', '--max-batch-tokens', '8192']
+    # Coursework/dev default embed: MiniLM-384 on `tei` so tei + tei-rerank fit 32 GiB RAM (ADR-070).
+    # BGE-M3-1024 remains the architectural target; corpus `embedding` column was built with BGE offline.
+    command:
+      - '--model-id'
+      - 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
+      - '--max-batch-tokens'
+      - '512'
     volumes:
       - tei-embed:/data
-    depends_on:
-      tei-rerank:
-        condition: service_healthy
     healthcheck: &tei-health
       test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:80/health']
       interval: 30s
       timeout: 10s
       retries: 20
       start_period: 600s
+    restart: unless-stopped
+
+  tei-minilm:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.9
+    profiles: ['ablation']
+    command:
+      - '--model-id'
+      - 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
+      - '--max-batch-tokens'
+      - '512'
+    volumes:
+      - tei-minilm:/data
+    healthcheck:
+      <<: *tei-health
     restart: unless-stopped
 
   tei-rerank:
@@ -167,7 +182,11 @@ services:
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?INTERNAL_API_TOKEN is required}
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       TEI_EMBED_URL: http://tei:80
+      TEI_EMBED_EXPECTED_DIMENSION: '384'
+      TEI_MINILM_URL: http://tei:80
       TEI_RERANK_URL: http://tei-rerank:80
+    ports:
+      - '127.0.0.1:4001:4001'
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -195,7 +214,7 @@ services:
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?INTERNAL_API_TOKEN is required}
       REDIS_URL: redis://redis:6379
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
-      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-z-ai/glm-5.3-flash}
     depends_on:
       redis:
         condition: service_healthy
@@ -213,21 +232,30 @@ services:
         START_COMMAND: node dist/main.js
     environment:
       PORT: 4003
+      NODE_OPTIONS: ${INGESTION_NODE_OPTIONS:---max-old-space-size=768}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?INTERNAL_API_TOKEN is required}
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       REDIS_URL: redis://redis:6379
       INGEST_LIMIT: ${INGEST_LIMIT:-2000}
-      TEI_EMBED_URL: http://tei:80
+      # Пусто: BGE-1024 в `vacancies.embedding` не перезаписываем MiniLM с `tei` (ADR-070).
+      TEI_EMBED_URL: ${TEI_EMBED_URL:-}
+      # Пусто по умолчанию: TEI cpu-1.9 не отдаёт BGE-M3 lexical_weights на /embed_sparse (ADR-063).
+      TEI_SPARSE_URL: ${TEI_SPARSE_URL:-}
+      TEI_MINILM_URL: http://tei:80
       LLM_SERVICE_URL: http://llm-service:4002
       # ESCO CSVs from ESCO_HOST_DIR are mounted at /app/esco; with no CSVs the import is skipped.
       ESCO_DIR: ${ESCO_DIR:-/app/esco}
       SKILL_EXTRACTION_ENABLED: ${SKILL_EXTRACTION_ENABLED:-true}
+      SKILL_EXTRACTION_USE_LLM: ${SKILL_EXTRACTION_USE_LLM:-false}
+      PAUSE_GRAPH_DURING_SKILL_BACKFILL: ${PAUSE_GRAPH_DURING_SKILL_BACKFILL:-true}
+      SKILL_BACKFILL_GRAPH_PAUSE_MIN: ${SKILL_BACKFILL_GRAPH_PAUSE_MIN:-500}
       LLM_DAILY_BUDGET: ${LLM_DAILY_BUDGET:-200}
       SOURCE_RABOTA_BY_ENABLED: ${SOURCE_RABOTA_BY_ENABLED:-true}
       SOURCE_GSZ_ENABLED: ${SOURCE_GSZ_ENABLED:-true}
       SOURCE_HABR_CAREER_ENABLED: ${SOURCE_HABR_CAREER_ENABLED:-true}
       SOURCE_PRACA_BY_ENABLED: ${SOURCE_PRACA_BY_ENABLED:-true}
+      # LinkedIn/Indeed: Cloudflare, низкая скорость — пока выключены (Wiki/03 §1.3.1).
       SOURCE_LINKEDIN_ENABLED: ${SOURCE_LINKEDIN_ENABLED:-false}
       SOURCE_INDEED_ENABLED: ${SOURCE_INDEED_ENABLED:-false}
       SOURCE_LINKEDIN_DAILY_CAP: ${SOURCE_LINKEDIN_DAILY_CAP:-150}
@@ -242,7 +270,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-      # Started, not healthy: skill extraction retries on its 15-minute tick. TEI is not awaited
+      # Started, not healthy: skill extraction retries on the next pipeline tick. TEI is not awaited
       # (its first start takes ~10 minutes); embedding runs fail until it is up and then catch up.
       llm-service:
         condition: service_started
@@ -272,6 +300,7 @@ services:
 volumes:
   postgres-data:
   tei-embed:
+  tei-minilm:
   tei-rerank:
   library-data:
   speech-models:

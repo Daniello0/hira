@@ -1,5 +1,6 @@
 import type { ExtractedSkill } from '@hira/contracts';
 import { linkSurface, type LinkHit } from './link-surface';
+import { readCanonicalSkillId } from './prelinked-skill';
 import { quoteFromDescription } from './quote-span';
 import { isSkillWeight } from './skill-weight';
 
@@ -9,6 +10,8 @@ export interface PendingSkillVacancy {
   externalId: string;
   title: string;
   description: string;
+  /** Structured skills from the source card, if the connector filled them. */
+  skillsText: string;
   contentHash: string;
 }
 
@@ -91,6 +94,15 @@ async function linkOne(
   description: string,
   skill: ExtractedSkill,
 ): Promise<LinkedVacancySkill> {
+  const prelinked = readCanonicalSkillId(skill);
+  if (prelinked !== undefined) {
+    return {
+      skillId: prelinked,
+      importance: skill.importance,
+      weight: skill.weight,
+      evidenceSpan: quoteFromDescription(description, skill.evidenceSpan),
+    };
+  }
   const decision = linkSurface(skill.surface, await deps.hits(skill.surface));
   const skillId =
     decision.kind === 'match' ? decision.skillId : await deps.ensureSkill(skill.surface, skill);

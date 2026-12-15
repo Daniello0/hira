@@ -13,6 +13,17 @@ export interface RabotaListItem {
 }
 
 const CARD = /<article\b[^>]*data-qa="vacancy-serp__vacancy"/i;
+const CATALOG_PATH =
+  /href="(\/vacancies\/(?:[a-z][a-z0-9_]{2,}|[0-9]+-[0-9]+))"/gi;
+
+/** Path-only list URLs linked from a rabota.by catalog page (no query strings). */
+export function parseRabotaCatalogPaths(html: string): string[] {
+  const paths = new Set<string>();
+  for (const match of html.matchAll(CATALOG_PATH)) {
+    paths.add(match[1] ?? '');
+  }
+  return [...paths].filter((path) => path.length > 0).sort();
+}
 
 /** Public vacancy cards. Promoted cards use a different `data-qa` and are skipped. */
 export function parseRabotaList(html: string): RabotaListItem[] {

@@ -10,12 +10,13 @@ import { IconButton } from '../../common/components/icon-button';
 import { MarkdownText } from '../../common/components/markdown-text';
 import { DocumentDraftCard } from '../document-draft/document-draft-card';
 import { SEARCHING_LABEL } from './chat.constants';
-import { CopyAction, ReadAloudAction } from './message-actions';
+import { CopyAction, DeleteMessageAction, ReadAloudAction, RevertAction } from './message-actions';
 import type { LiveTurn } from './reduce-chat-event';
 import { StreamPhase } from './stream-phase';
 import { isNearBottom } from './thread-scroll';
 import { VacancyCard } from '../vacancy/vacancy-card';
 import { SentFiles } from './sent-files';
+import type { MessageChange } from './use-chat-screen';
 
 interface MessageListProps {
   turn: LiveTurn;
@@ -24,6 +25,13 @@ interface MessageListProps {
   onOlder: () => void;
   hasOlder: boolean;
   account: boolean;
+  onChange: (messageId: string, mode: MessageChange) => void;
+}
+
+/** Delete and revert for one stored message; off while a reply is streaming. */
+interface EditProps {
+  busy: boolean;
+  onChange: (messageId: string, mode: MessageChange) => void;
 }
 
 interface CardProps {
@@ -33,16 +41,17 @@ interface CardProps {
 }
 
 /** Dialogue column. Cards render as soon as results arrive; new content scrolls into view. */
-export function MessageList({ turn, openIds, onToggle, onOlder, hasOlder, account }: MessageListProps) {
+export function MessageList({ turn, openIds, onToggle, onOlder, hasOlder, account, onChange }: MessageListProps) {
   const thread = useThreadScroll(turn);
   const cards = { openIds, onToggle, account };
+  const edit = { busy: turn.phase !== StreamPhase.Idle, onChange };
   return (
     <div className="relative min-h-0 flex-1">
       <div ref={thread.scroller} onScroll={thread.onScroll} className="scroll-thread h-full overflow-y-auto">
         <div className="mx-auto flex w-full max-w-thread flex-col gap-6 px-4 py-4">
           {hasOlder ? <button type="button" className="self-center text-sm text-ink-tertiary transition-colors hover:text-ink" onClick={onOlder}>Older messages</button> : null}
           {turn.messages.map((message) => (
-            <MessageBubble key={message.id} message={message} draft={turn.drafts[message.id] ?? null} cards={cards} />
+            <MessageBubble key={message.id} message={message} draft={turn.drafts[message.id] ?? null} cards={cards} edit={edit} />
           ))}
           <LiveBubble turn={turn} cards={cards} />
         </div>
@@ -86,8 +95,8 @@ function useThreadScroll(turn: LiveTurn) {
   return { scroller, onScroll, away, toBottom };
 }
 
-function MessageBubble({ message, draft, cards }: { message: ChatMessageView; draft: DocumentDraftDto | null; cards: CardProps }) {
-  if (message.role === MessageRole.User) return <UserMessage content={message.content} />;
+function MessageBubble({ message, draft, cards, edit }: { message: ChatMessageView; draft: DocumentDraftDto | null; cards: CardProps; edit: EditProps }) {
+  if (message.role === MessageRole.User) return <UserMessage id={message.id} content={message.content} edit={edit} />;
   return (
     <article className="motion-enter group">
       <MarkdownText className="text-message" text={message.content} />
@@ -96,12 +105,13 @@ function MessageBubble({ message, draft, cards }: { message: ChatMessageView; dr
       <div className="mt-1 -ml-2 flex items-center">
         <CopyAction text={message.content} />
         <ReadAloudAction text={message.content} />
+        <MessageEdits id={message.id} reply edit={edit} />
       </div>
     </article>
   );
 }
 
-function UserMessage({ content }: { content: string }) {
+function UserMessage({ id, content, edit }: { id: string; content: string; edit: EditProps }) {
   // Files are stored after the words; the bubble shows their names, not their text.
   const { text, attachments } = splitAttachments(content);
   return (
@@ -110,8 +120,18 @@ function UserMessage({ content }: { content: string }) {
       {text.length > 0 ? <p className="max-w-bubble-max rounded-bubble bg-bubble px-4 py-2.5 text-base break-words whitespace-pre-wrap text-on-bubble">{text}</p> : null}
       <div className="mt-1 flex transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100">
         <CopyAction text={text.length > 0 ? text : content} />
+        <MessageEdits id={id} reply={false} edit={edit} />
       </div>
     </article>
+  );
+}
+
+function MessageEdits({ id, reply, edit }: { id: string; reply: boolean; edit: EditProps }) {
+  return (
+    <>
+      <RevertAction reply={reply} disabled={edit.busy} onConfirm={() => edit.onChange(id, 'revert')} />
+      <DeleteMessageAction disabled={edit.busy} onConfirm={() => edit.onChange(id, 'delete')} />
+    </>
   );
 }
 

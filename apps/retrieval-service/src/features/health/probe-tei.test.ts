@@ -6,13 +6,20 @@ import { postJson, probeEmbedding, probeRerank, type JsonPost } from './probe-te
 const VECTOR = [Array.from({ length: EMBEDDING_DIMENSION }, () => 0.01)];
 
 describe('tei model probes', () => {
-  it('accepts /embed only when the vector is 1024-dimensional', async () => {
+  it('accepts /embed only when the vector matches the configured width', async () => {
     const seen: string[] = [];
     const post = record(seen, VECTOR);
-    await expect(probeEmbedding(post, 'http://tei:80/')).resolves.toBe(true);
-    await expect(probeEmbedding(record([], [[0.1]]), 'http://tei:80')).resolves.toBe(false);
-    await expect(probeEmbedding(post, ' ')).resolves.toBe(false);
-    expect(seen).toEqual(['http://tei:80/embed']);
+    const defaultEnv = {} as NodeJS.ProcessEnv;
+    const miniEnv = { TEI_EMBED_EXPECTED_DIMENSION: '384' } as NodeJS.ProcessEnv;
+    await expect(probeEmbedding(post, 'http://tei:80/', defaultEnv)).resolves.toBe(true);
+    await expect(probeEmbedding(record([], [[0.1]]), 'http://tei:80', defaultEnv)).resolves.toBe(false);
+
+    const mini = [Array.from({ length: 384 }, () => 0.01)];
+    await expect(probeEmbedding(record([], mini), 'http://tei:80', miniEnv)).resolves.toBe(true);
+    await expect(probeEmbedding(post, 'http://tei:80', miniEnv)).resolves.toBe(false);
+
+    await expect(probeEmbedding(record([], VECTOR), ' ', defaultEnv)).resolves.toBe(false);
+    expect(seen[0]).toBe('http://tei:80/embed');
   });
 
   it('accepts /rerank only when a score comes back', async () => {

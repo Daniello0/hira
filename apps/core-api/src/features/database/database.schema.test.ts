@@ -125,6 +125,7 @@ describe('data source', () => {
       'Stage15FeedbackAndSkillFailures1766000000000',
       'UserPlanAndOtherCities1767000000000',
       'CallTurnHeardText1768000000000',
+      'AblationVectors1769000000000',
     ]);
   });
 

@@ -1,5 +1,8 @@
-/** BGE-M3 dense width. A shorter vector is not written. */
+/** BGE-M3 dense width. A shorter vector is not written into `vacancies.embedding`. */
 export const EMBEDDING_WIDTH = 1024;
+
+/** MiniLM-L12 width for the ablation column. */
+export const MINILM_WIDTH = 384;
 
 /** The indexer refuses a TEI payload that is not a batch of full vectors. */
 export class EmbedShapeError extends Error {
@@ -29,8 +32,8 @@ export function parseEmbedResponse(body: unknown, expectedWidth: number): number
 }
 
 /** pgvector text literal for one full embedding. */
-export function vectorLiteral(values: readonly number[]): string {
-  return `[${readRow(values, EMBEDDING_WIDTH).join(',')}]`;
+export function vectorLiteral(values: readonly number[], width: number = EMBEDDING_WIDTH): string {
+  return `[${readRow(values, width).join(',')}]`;
 }
 
 /** POSTs `{ inputs, truncate: true }` and returns the vectors. Transport errors propagate. */
@@ -38,9 +41,10 @@ export async function requestEmbeddings(
   post: EmbedPost,
   baseUrl: string,
   inputs: readonly string[],
+  width: number = EMBEDDING_WIDTH,
 ): Promise<number[][]> {
   const body = await post.post(endpoint(baseUrl), { inputs, truncate: true });
-  return parseEmbedResponse(body, EMBEDDING_WIDTH);
+  return parseEmbedResponse(body, width);
 }
 
 function readRow(row: unknown, expectedWidth: number): number[] {

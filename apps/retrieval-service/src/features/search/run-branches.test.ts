@@ -41,6 +41,18 @@ describe('runBranches', () => {
     expect(run.dense).toHaveLength(1);
   });
 
+  it('keeps lexical and graph hits when the encoder is down', async () => {
+    const run = await runBranches(emptyIntent('python'), undefined, {
+      ...recordingSearch(),
+      searchBm25: async () => [{ vacancyId: 'v', rank: 1, score: -1 }],
+      embedQuery: async () => {
+        throw new Error('fetch failed');
+      },
+    });
+    expect(run.lexical).toHaveLength(1);
+    expect(run.dense).toEqual([]);
+  });
+
   it('skips the encoder for a lexical-only ablation and runs graph without it', async () => {
     const lexicalOnly = recordingSearch();
     await runBranches(emptyIntent('python'), { branches: [RetrievalBranch.Lexical] }, lexicalOnly);

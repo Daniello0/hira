@@ -33,6 +33,7 @@ export async function assertDetailsAllowed(
   source: VacancySource,
   input: CollectInput,
 ): Promise<void> {
+  if (connectorFor(source).honorRobots === false) return;
   const target = detailTarget(source, '1');
   await assertRobots(input, target.origin, target.path);
 }

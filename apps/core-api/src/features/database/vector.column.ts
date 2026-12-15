@@ -3,11 +3,11 @@ import { EMBEDDING_DIMENSION } from './database.constants';
 
 const vectorColumnType = 'vector' as ColumnOptions['type'];
 
-/** Nullable `vector(1024)` column. HNSW indexes are created in SQL, not by synchronize. */
-export function VectorColumn(): PropertyDecorator {
+/** Nullable pgvector column. HNSW indexes are created in SQL, not by synchronize. */
+export function VectorColumn(dimension: number = EMBEDDING_DIMENSION): PropertyDecorator {
   return Column({
     type: vectorColumnType,
-    length: EMBEDDING_DIMENSION,
+    length: dimension,
     nullable: true,
   });
 }
