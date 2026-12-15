@@ -55,16 +55,18 @@ describe('POST /internal/v1/search', () => {
     expect(ok.body.diagnostics.branchTimings.GRAPH).toBe(0);
   });
 
-  it('answers 503 when the dense branch cannot embed the query', async () => {
+  it('answers 200 with lexical hits when the BGE encoder cannot embed the query', async () => {
     const search = recording();
+    search.lexical = [{ vacancyId: 'v', rank: 1, score: -0.4 }];
+    search.rows = [loaded('v')];
     search.embedError = new Error('tei down');
     const response = await request(app(search))
       .post('/internal/v1/search')
       .set('X-Internal-Token', 'secret')
       .send({ intent: emptyIntent('python') });
-    expect(response.status).toBe(503);
-    expect(response.body.errorCode).toBe('RETRIEVAL_UNAVAILABLE');
-    expect(response.body.results).toBeUndefined();
+    expect(response.status).toBe(200);
+    expect(response.body.diagnostics.candidateCounts.LEXICAL).toBe(1);
+    expect(response.body.diagnostics.candidateCounts.DENSE).toBe(0);
   });
 
   it('answers 503 when the graph branch fails and does not run it for a lexical ablation', async () => {
